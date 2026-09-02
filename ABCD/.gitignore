@@ -1,0 +1,54 @@
+# Unreal Engine generated output. These folders are recreated by UE/UBT.
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+
+# Generated output inside project plugins (keep PluginName/Source and .uplugin).
+**/Plugins/*/Binaries/
+**/Plugins/*/DerivedDataCache/
+**/Plugins/*/Intermediate/
+**/Plugins/*/Saved/
+
+# Generated IDE/project files.
+/.vs/
+/.vscode/
+/.idea/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.code-workspace
+
+# Compiled/debug artifacts that may appear outside Binaries.
+*.dll
+*.exe
+*.pdb
+*.obj
+*.pch
+*.exp
+*.lib
+*.ilk
+*.iobj
+*.ipdb
+
+# User-specific IDE and OS files.
+*.user
+*.userprefs
+*.sln.docstates
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Unreal crash and log output.
+*.log
+crashinfo--*
+
+# Local packaged builds. Source-controlled Build/ files are intentionally kept.
+/PackagedBuilds/
+/StagedBuilds/
+
+# Do NOT ignore Content, Config, Source, .uproject, Build, or World Partition's
+# __ExternalActors__/__ExternalObjects__: those are required to restore the game.
