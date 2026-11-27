@@ -52,8 +52,8 @@ protected:
     UInputAction* JumpAction;
 
     /** Movement Functions */
-    void Move(const FInputActionValue& Value);
-    void Look(const FInputActionValue& Value);
+    virtual void Move(const FInputActionValue& Value);
+    virtual void Look(const FInputActionValue& Value);
 
     UPROPERTY(EditAnywhere, Category = "UI")
     TSubclassOf<UUserWidget> InteractionWidgetClass;
