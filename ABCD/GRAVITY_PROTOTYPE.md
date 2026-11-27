@@ -11,7 +11,7 @@ Build one suspended cube with four usable faces. Start on its roof, teleport to 
 | Input Action | Key | Character default to assign |
 | --- | --- | --- |
 | `IA_GravityTeleport` | Q | Teleport Action |
-| `IA_SelectGravityAnchor` | Tab | Select Anchor Action |
+| `IA_SelectGravityAnchor` | Tab | Select Anchor Action (switch nearby gravity or cycle destinations) |
 | `IA_GravityMap` | M | Map Action |
 | `IA_GravityDash` | Left Shift | Dash Action |
 
@@ -35,8 +35,20 @@ Build one suspended cube with four usable faces. Start on its roof, teleport to 
 
 ## 3. Playtest in this order
 
-1. Use **M** for the map, **Tab** to cycle destinations, and **Q** to teleport. Try Roof → Underside → Left wall → Right wall → Roof. Arrival and gravity switch immediately. The camera rolls over roughly 0.55 seconds. Check that the HUD stays upright, the cube lands on each surface, and WASD follows the new surface.
-2. Tap **Space** twice for a double jump. Hold the second press for about 0.25 seconds to float. Move with **WASD** while holding it and release **Space** to fall. Repeat while standing on a side wall.
+### Switch gravity locally at the roof edge
+
+The saved prototype map includes **Roof-side wall**, a fifth anchor just below the +X roof edge at **(500, -235, 1440)**. The cyan strip on the roof leads to the edge above it.
+
+1. Start on the roof and follow the strip. Walk off the edge and stay near the wall. A high jump or dash can carry you out of range.
+2. When the HUD says **Tab Switch gravity to Roof-side wall**, press **Tab**. Your position stays the same at the moment of the switch. Gravity pulls you onto the wall and the camera rolls into the new view. If the capsule needs more room to rotate, move a little farther out and retry.
+3. Try **Tab** again after landing. An anchor that already matches your gravity is ignored. With no eligible nearby anchor, **Tab** cycles the destination that **Q** will teleport to.
+
+**Local Gravity Range** defaults to 200 cm measured from the center of the player to the anchor. The nearest anchor with a different up direction must be on your side of its face and have an unobstructed path. A local switch keeps momentum along and toward the new floor, ends any active float, and keeps your current dash charges.
+
+### Test the rest of the course
+
+1. Use **M** for the map, **Tab** to cycle destinations when the HUD shows **Select teleport destination**, and **Q** to teleport. Try Roof → Underside → Left wall → Right wall → Roof-side wall → Roof. Arrival and gravity switch immediately. The camera rolls over roughly 0.55 seconds. Check that the HUD stays upright, the cube lands on each surface, and WASD follows the new surface.
+2. Tap **Space** twice for a double jump. Hold the second press for about 0.25 seconds to start fading out gravity. Over 0.75 seconds the cube eases into a 55 cm/s descent toward the current floor. Normal gravity returns 5 seconds after the effect starts, including the fade. Steer with **WASD** and release **Space** to restore gravity early. Keeping **Space** held after timeout does not restart the effect. Repeat on a side wall.
 3. Tap **Left Shift** once to dash and again for a second dash. Try it on the ground, mid-jump, and while floating. Charges refill on a surface once at least 0.65 seconds have passed since the last dash. The HUD shows both charges.
 4. Place a blocking cube over an anchor and check that teleport reports **Destination blocked**. Move the blocker away and retry. Destinations are selectable anywhere in this prototype, including through the central cube.
 5. Once all four faces work, make a short route that requires one teleport, a double jump into float, and a double dash. Tune **Camera Roll Seconds**, **Float Hold Seconds**, and **Dash Speed** in the character defaults. Add SFX and VFX after locking down the route.

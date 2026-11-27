@@ -27,12 +27,18 @@ void AGravityAnchorHUD::DrawHUD()
     const FLinearColor Accent(0.3f, 0.9f, 1.f);
     const FLinearColor Panel(0.02f, 0.03f, 0.05f, 0.9f);
     const FString Destination = Selected ? Selected->MapLabel : TEXT("No anchors");
+    const AGravityAnchor* Nearby = Cube->FindNearbyGravityAnchor();
 
-    DrawRect(Panel, 16.f, 16.f, 360.f, 78.f);
-    DrawText(FString::Printf(TEXT("Q Teleport   Tab Select   M Map   Shift Dash (%d/2)"), Cube->GetDashCharges()),
+    DrawRect(Panel, 16.f, 16.f, 360.f, 88.f);
+    DrawText(FString::Printf(TEXT("Q Teleport   M Map   Shift Dash (%d/2)"), Cube->GetDashCharges()),
         FLinearColor::White, 26.f, 24.f);
     DrawText(FString::Printf(TEXT("%d  %s"), Selected ? SelectedIndex + 1 : 0, *Destination), Accent, 26.f, 44.f);
-    DrawText(Cube->GetTeleportStatus(), FLinearColor(1.f, 0.55f, 0.3f), 26.f, 64.f);
+    DrawText(Nearby ? FString::Printf(TEXT("Tab  Switch gravity to %s"), *Nearby->MapLabel)
+        : TEXT("Tab  Select teleport destination"), Nearby ? Accent : FLinearColor::White, 26.f, 64.f);
+    if (!Cube->GetTeleportStatus().IsEmpty())
+    {
+        DrawText(Cube->GetTeleportStatus(), FLinearColor(1.f, 0.7f, 0.4f), 26.f, 84.f);
+    }
 
     if (!Cube->IsAnchorMapOpen())
     {
@@ -52,7 +58,7 @@ void AGravityAnchorHUD::DrawHUD()
 
     const double Width = FMath::Max(1., FMath::Min(360., Canvas->SizeX - 32.));
     const double Height = FMath::Max(1., FMath::Min(250., Canvas->SizeY - 120.));
-    const FVector2D MapCenter(16. + Width * 0.5, 104. + Height * 0.5);
+    const FVector2D MapCenter(16. + Width * 0.5, 114. + Height * 0.5);
     const FVector2D Extents = Bounds.GetSize();
     const double Scale = FMath::Min(Width / FMath::Max(Extents.X + 200., 1.),
         Height / FMath::Max(Extents.Y + 200., 1.)) * 0.8;
@@ -61,8 +67,8 @@ void AGravityAnchorHUD::DrawHUD()
         return MapCenter + (Point - Bounds.GetCenter()) * Scale;
     };
 
-    DrawRect(Panel, 16.f, 104.f, Width, Height);
-    DrawText(TEXT("Teleport destinations"), FLinearColor::White, 26.f, 112.f);
+    DrawRect(Panel, 16.f, 114.f, Width, Height);
+    DrawText(TEXT("Teleport destinations"), FLinearColor::White, 26.f, 122.f);
     for (int32 Index = 0; Index < Anchors.Num(); ++Index)
     {
         if (const AGravityAnchor* Anchor = Anchors[Index].Get())

@@ -18,6 +18,7 @@ public:
     int32 GetDashCharges() const { return DashCharges; }
     bool IsAnchorMapOpen() const { return bMapOpen; }
     const FString& GetTeleportStatus() const { return TeleportStatus; }
+    const AGravityAnchor* FindNearbyGravityAnchor() const;
 
 protected:
     virtual void BeginPlay() override;
@@ -48,12 +49,22 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "Gravity Prototype", meta = (ClampMin = "0.0"))
     float FloatHoldSeconds = 0.25f;
 
+    UPROPERTY(EditDefaultsOnly, Category = "Gravity Prototype", meta = (ClampMin = "0.01", ClampMax = "5.0"))
+    float FloatFadeSeconds = 0.75f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Gravity Prototype", meta = (ClampMin = "0.0"))
+    float FloatDescentSpeed = 55.f;
+
     UPROPERTY(EditDefaultsOnly, Category = "Gravity Prototype", meta = (ClampMin = "0.0"))
     float DashSpeed = 1650.f;
 
+    UPROPERTY(EditDefaultsOnly, Category = "Gravity Prototype", meta = (ClampMin = "0.0"))
+    float LocalGravityRange = 200.f;
+
 private:
     void TeleportToSelectedAnchor();
-    void SelectNextAnchor();
+    void SwitchGravityOrSelectAnchor();
+    bool ChangeGravityAtAnchor(const AGravityAnchor& Anchor, bool bTeleport);
     void ToggleAnchorMap();
     void Dash();
     void UpdateCamera();
@@ -77,6 +88,7 @@ private:
     bool bFloatArmed = false;
     bool bFloating = false;
     float SecondJumpHold = 0.f;
+    float FloatElapsedSeconds = 0.f;
     float SavedGravityScale = 1.f;
     float SavedAirControl = 0.f;
     float SavedFallingFriction = 0.f;

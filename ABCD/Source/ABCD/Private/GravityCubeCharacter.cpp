@@ -49,7 +49,7 @@ void AGravityCubeCharacter::SetupPlayerInputComponent(UInputComponent* Input)
         }
         if (SelectAnchorAction)
         {
-            Enhanced->BindAction(SelectAnchorAction, ETriggerEvent::Started, this, &AGravityCubeCharacter::SelectNextAnchor);
+            Enhanced->BindAction(SelectAnchorAction, ETriggerEvent::Started, this, &AGravityCubeCharacter::SwitchGravityOrSelectAnchor);
         }
         if (MapAction)
         {
@@ -101,8 +101,49 @@ void AGravityCubeCharacter::Move(const FInputActionValue& Value)
     AddMovementInput(Right, Input.X);
 }
 
-void AGravityCubeCharacter::SelectNextAnchor()
+const AGravityAnchor* AGravityCubeCharacter::FindNearbyGravityAnchor() const
 {
+    const FVector Position = GetActorLocation();
+    const AGravityAnchor* Nearest = nullptr;
+    double BestDistanceSquared = FMath::Square(LocalGravityRange);
+    const FCollisionQueryParams Query(SCENE_QUERY_STAT(NearbyGravityAnchor), false, this);
+    for (const TWeakObjectPtr<AGravityAnchor>& Entry : Anchors)
+    {
+        const AGravityAnchor* Anchor = Entry.Get();
+        if (!Anchor || FVector::DotProduct(SurfaceUp, Anchor->GetActorUpVector()) > 0.999)
+        {
+            continue;
+        }
+
+        const FVector Offset = Position - Anchor->GetActorLocation();
+        const FVector Up = Anchor->GetActorUpVector();
+        const double DistanceSquared = Offset.SizeSquared();
+        if (DistanceSquared > BestDistanceSquared || FVector::DotProduct(Offset, Up) <= 0.0)
+        {
+            continue;
+        }
+
+        // Aim just outside the surface so the anchor's own wall does not obstruct the trace.
+        if (!GetWorld()->LineTraceTestByChannel(Position, Anchor->GetActorLocation() + Up * 4.0,
+            ECC_Visibility, Query))
+        {
+            Nearest = Anchor;
+            BestDistanceSquared = DistanceSquared;
+        }
+    }
+    return Nearest;
+}
+
+void AGravityCubeCharacter::SwitchGravityOrSelectAnchor()
+{
+    if (const AGravityAnchor* Anchor = FindNearbyGravityAnchor())
+    {
+        TeleportStatus = ChangeGravityAtAnchor(*Anchor, false)
+            ? FString::Printf(TEXT("Gravity switched to %s"), *Anchor->MapLabel)
+            : TEXT("Too close to turn. Move farther from the surface.");
+        return;
+    }
+
     for (int32 Index = 0; Index < Anchors.Num(); ++Index)
     {
         SelectedAnchorIndex = (SelectedAnchorIndex + 1) % Anchors.Num();
@@ -129,7 +170,12 @@ void AGravityCubeCharacter::TeleportToSelectedAnchor()
         return;
     }
 
-    const FVector NewUp = Anchor->GetActorUpVector();
+    TeleportStatus = ChangeGravityAtAnchor(*Anchor, true) ? TEXT("") : TEXT("Destination blocked");
+}
+
+bool AGravityCubeCharacter::ChangeGravityAtAnchor(const AGravityAnchor& Anchor, bool bTeleport)
+{
+    const FVector NewUp = Anchor.GetActorUpVector();
     const FVector PreviousForward = CameraTargetFrame.GetForwardVector();
     const FVector LookHeading = CameraTargetFrame.RotateVector(FRotator(0.0, CameraYaw, 0.0).Vector());
     const FQuat Turn = FVector::DotProduct(SurfaceUp, NewUp) < -0.9999
@@ -138,30 +184,45 @@ void AGravityCubeCharacter::TeleportToSelectedAnchor()
     const FQuat NewBodyRotation = FRotationMatrix::MakeFromZX(NewUp, Turn.RotateVector(GetActorForwardVector())).ToQuat();
 
     const UCapsuleComponent* Capsule = GetCapsuleComponent();
-    const FVector Destination = Anchor->GetActorLocation() + NewUp * (Capsule->GetScaledCapsuleHalfHeight() + 4.0);
+    const FVector Destination = bTeleport
+        ? Anchor.GetActorLocation() + NewUp * (Capsule->GetScaledCapsuleHalfHeight() + 4.0)
+        : GetActorLocation();
     const FCollisionQueryParams Query(SCENE_QUERY_STAT(GravityAnchorLanding), false, this);
     const FCollisionResponseParams Responses(Capsule->GetCollisionResponseToChannels());
     if (GetWorld()->OverlapBlockingTestByChannel(Destination, NewBodyRotation,
-        Capsule->GetCollisionObjectType(), Capsule->GetCollisionShape(), Query, Responses) ||
-        !TeleportTo(Destination, NewBodyRotation.Rotator(), false, true))
+        Capsule->GetCollisionObjectType(), Capsule->GetCollisionShape(), Query, Responses))
     {
-        TeleportStatus = TEXT("Destination blocked");
-        return;
+        return false;
+    }
+    const bool bMoved = bTeleport
+        ? TeleportTo(Destination, NewBodyRotation.Rotator(), false, true)
+        : SetActorRotation(NewBodyRotation, ETeleportType::TeleportPhysics);
+    if (!bMoved)
+    {
+        return false;
     }
 
     StopJumping();
     UCharacterMovementComponent* Movement = GetCharacterMovement();
-    Movement->StopMovementImmediately();
     ConsumeMovementInputVector();
     SurfaceUp = NewUp;
     Movement->SetGravityDirection(-SurfaceUp);
     Movement->SetMovementMode(MOVE_Falling);
+    if (bTeleport)
+    {
+        Movement->StopMovementImmediately();
+    }
+    else
+    {
+        // Retain motion along the new surface and toward it, but end outward momentum.
+        Movement->Velocity -= NewUp * FMath::Max(0.0, FVector::DotProduct(Movement->Velocity, NewUp));
+    }
 
     CameraStartFrame = CameraFrame;
     CameraTargetFrame = NewFrame;
     CameraBlendSeconds = 0.f;
     UpdateCamera();
-    TeleportStatus.Reset();
+    return true;
 }
 
 void AGravityCubeCharacter::Jump()
@@ -193,23 +254,45 @@ void AGravityCubeCharacter::UpdateFloat(float DeltaSeconds)
         StopFloating();
         return;
     }
-    if (!bJumpHeld || !bFloatArmed || bFloating)
+    if (!bFloating)
     {
-        return;
-    }
+        if (!bJumpHeld || !bFloatArmed)
+        {
+            return;
+        }
 
-    SecondJumpHold += DeltaSeconds;
-    if (SecondJumpHold >= FloatHoldSeconds)
-    {
+        SecondJumpHold += DeltaSeconds;
+        if (SecondJumpHold < FloatHoldSeconds)
+        {
+            return;
+        }
+
+        bFloatArmed = false;
+        FloatElapsedSeconds = 0.f;
         SavedGravityScale = Movement->GravityScale;
         SavedAirControl = Movement->AirControl;
         SavedFallingFriction = Movement->FallingLateralFriction;
-        Movement->GravityScale = 0.f;
         Movement->AirControl = 1.f;
         Movement->FallingLateralFriction = 2.f;
-        Movement->Velocity = FVector::VectorPlaneProject(Movement->Velocity, SurfaceUp);
         bFloating = true;
     }
+
+    constexpr float FloatDuration = 5.f;
+    const float FadeDuration = FMath::Clamp(FloatFadeSeconds, 0.01f, FloatDuration);
+    const float PreviousStrength = 1.f - FMath::SmoothStep(0.f, 1.f, FloatElapsedSeconds / FadeDuration);
+    FloatElapsedSeconds += DeltaSeconds;
+    if (FloatElapsedSeconds >= FloatDuration)
+    {
+        StopFloating();
+        return;
+    }
+
+    const float Strength = 1.f - FMath::SmoothStep(0.f, 1.f, FloatElapsedSeconds / FadeDuration);
+    Movement->GravityScale = SavedGravityScale * Strength;
+    // Ease toward a slow fall without slowing movement across the surface.
+    const float SpeedFactor = PreviousStrength > UE_KINDA_SMALL_NUMBER ? Strength / PreviousStrength : 0.f;
+    const double UpSpeed = FVector::DotProduct(Movement->Velocity, SurfaceUp);
+    Movement->Velocity -= SurfaceUp * ((UpSpeed + FloatDescentSpeed) * (1.f - SpeedFactor));
 }
 
 void AGravityCubeCharacter::StopFloating()
