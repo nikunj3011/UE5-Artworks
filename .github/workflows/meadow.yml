@@ -1,0 +1,59 @@
+# Builds the meadow and puts it on GitHub Pages: https://nikunj3011.github.io/UE5-Artworks/
+# Needs Settings > Pages > Source set to "GitHub Actions", once.
+name: Deploy meadow
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - meadow/**
+      - .github/workflows/meadow.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: meadow
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      # Only the meadow, without the Unreal and Unity projects.
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: meadow
+      # The pictures and sounds are in Git LFS. Fetches the page's own, not the gigabytes of the other projects.
+      - name: Get pictures and sounds
+        run: git lfs pull --include "meadow/public/**"
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: meadow/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: meadow/dist
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

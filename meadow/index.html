@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Anime Meadow</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #27343c; }
+      canvas { display: block; touch-action: none; }
+      #note { position: fixed; inset: 0; display: grid; place-items: center; color: #dfe9ea; font: 16px system-ui, sans-serif; pointer-events: none; }
+      #bar { position: fixed; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #fff; font: 14px system-ui, sans-serif; text-shadow: 0 1px 3px #0009; }
+      #bar p { margin: 0 4px; }
+      #bar button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: #16302ccc; color: #fff; font: inherit; cursor: pointer; }
+      #bar label { display: flex; align-items: center; gap: 6px; }
+      #bar select { min-height: 36px; padding: 0 10px; border: 0; border-radius: 18px; background: #16302ccc; color: #fff; font: inherit; cursor: pointer; }
+      #bar select option { background: #16302c; color: #fff; }
+      #bar select:hover,
+      #bar button:hover { background: #16302c; }
+      #bar select:focus-visible,
+      #bar button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+      body:not(.level) .in-level, body.level .meadow { display: none !important; }
+      #words { position: fixed; left: 50%; bottom: 17vh; margin: 0; max-width: 86vw; padding: 11px 22px; border-radius: 24px; background: #0d0f18d9; color: #fff; font: 600 19px/1.35 system-ui, sans-serif; text-align: center; transform: translate(-50%, 8px); opacity: 0; transition: opacity 0.5s, transform 0.5s; pointer-events: none; }
+      #words.shown { opacity: 1; transform: translate(-50%, 0); }
+      #score { position: fixed; left: 50%; top: 16px; margin: 0; padding: 7px 16px; border-radius: 18px; background: #0d0f18b0; color: #fff; font: 600 15px/1.3 system-ui, sans-serif; white-space: pre; transform: translateX(-50%); pointer-events: none; }
+      #score:empty { display: none; }
+      #score.magic { background: #0f4a58d9; box-shadow: 0 0 18px #66e6ff99; }
+      #air { position: fixed; left: 50%; bottom: 13vh; width: 180px; height: 6px; margin-left: -90px; border-radius: 3px; background: #0d0f1899; overflow: hidden; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+      #air.shown { opacity: 1; }
+      #air i { display: block; height: 100%; border-radius: 3px; background: #ffd39a; transform-origin: left; }
+      #plans { width: min(1180px, 94vw); height: 90vh; max-width: none; max-height: none; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: #0e1c16; box-shadow: 0 12px 50px #000a; }
+      #plans::backdrop { background: #0a1512b0; }
+      #plans iframe { display: block; width: 100%; height: 100%; border: 0; }
+      #plans button { position: absolute; top: 12px; right: 26px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #fff; color: #16302c; font: 700 15px system-ui, sans-serif; box-shadow: 0 2px 10px #0006; cursor: pointer; }
+      #plans button:focus-visible { outline: 3px solid #d93a72; outline-offset: 2px; }
+      @media (max-width: 600px) { #plans { width: 100vw; height: 100dvh; border-radius: 0; margin: 0; } #plans button { right: 14px; } }
+      .speech { position: fixed; margin: 0; width: max-content; max-width: 240px; padding: 9px 13px; border-radius: 14px; background: #fffaf0f2; color: #2a2a26; font: 15px/1.35 system-ui, sans-serif; box-shadow: 0 2px 10px #0003; transform: translate(-50%, -100%) scale(0.92); opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+      .speech.shown { opacity: 1; transform: translate(-50%, -100%); }
+      .speech b { display: block; font-size: 12px; color: #8a5a1c; }
+      @media (prefers-reduced-motion: reduce) { .speech, #words { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <p id="note" role="status">Growing the meadow…</p>
+    <div id="bar">
+      <button id="new-scene" type="button">New scene (N)</button>
+      <button id="original" type="button">Original (O)</button>
+      <button id="open-feathers" class="meadow" type="button">Black feathers (L)</button>
+      <button id="restart" class="in-level" type="button">Start again (R)</button>
+      <button id="save-layout" class="meadow" type="button">Save layout (X)</button>
+      <button id="open-plans" type="button">Effects and to-do (I)</button>
+      <label class="meadow">Time (T) <select id="time"></select></label>
+      <label class="meadow">Weather (C) <select id="weather"></select></label>
+      <p id="name"></p>
+    </div>
+    <p id="words" class="in-level" role="status"></p>
+    <p id="score" class="in-level"></p>
+    <div id="air" class="in-level" aria-hidden="true"><i></i></div>
+    <dialog id="plans" aria-label="Effects and to-do list"><button type="button">Close</button></dialog>
+    <script type="module" src="/start.ts"></script>
+  </body>
+</html>

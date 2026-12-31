@@ -1,0 +1,55 @@
+{
+  "characters": [
+    {
+      "name": "Deer", "file": "deer.glb", "height": 1.8, "width": 0.45,
+      "home": { "where": "grass", "near": 7, "far": 21 },
+      "rests": [{ "clip": "Graze", "seconds": [7, 21] }, { "clip": "Idle", "seconds": [5, 12] }],
+      "walk": { "clip": "Walk", "speed": 0.85, "stride": 1.06 },
+      "run": { "clip": "Run", "speed": 6.5, "stride": 6.5 },
+      "shy": 5.5
+    },
+    {
+      "name": "Rabbit", "file": "rabbit.glb", "height": 0.46, "width": 0.2,
+      "home": { "where": "edge", "far": 15 },
+      "rests": [{ "clip": "Graze", "seconds": [5, 10] }, { "clip": "Idle", "seconds": [3, 8] }],
+      "walk": { "clip": "Walk", "speed": 0.7, "stride": 0.7 },
+      "run": { "clip": "Walk", "speed": 3.4, "stride": 1.6 },
+      "shy": 3.2
+    },
+    {
+      "name": "Meera", "file": "meera.glb", "height": 1.62, "width": 0.3,
+      "home": { "where": "clearing" },
+      "rests": [{ "clip": "Idle", "seconds": [6, 16] }],
+      "walk": { "clip": "Walk", "speed": 1.0, "stride": 1.08 },
+      "greets": { "within": 4.5, "clip": "Wave", "seconds": 4.8 },
+      "sits": "Sit",
+      "says": {
+        "day": ["Hello! Lovely day for a walk.", "Have you seen the deer? He never stays long.", "The lotuses are open. Go and look!"],
+        "evening": ["Look at that sky!", "This is my favourite hour here."],
+        "night": ["The fireflies are out tonight.", "Careful on the path, it is dark."],
+        "fire": ["Come, sit where it is warm.", "I could listen to this fire all night."],
+        "rain": ["Quick, under the tree!", "It will pass. It always does."],
+        "snow": ["The pond has frozen over!", "My shoes were not made for this."],
+        "storm": ["Did you see that flash?", "Stay clear of the open field!"]
+      }
+    },
+    {
+      "name": "Kabir", "file": "kabir.glb", "height": 1.72, "width": 0.32,
+      "home": { "where": "clearing" },
+      "rests": [{ "clip": "Idle", "seconds": [7, 18] }],
+      "walk": { "clip": "Walk", "speed": 1.15, "stride": 1.4 },
+      "greets": { "within": 4.5, "clip": "Wave", "seconds": 4.8 },
+      "sits": "Sit",
+      "says": {
+        "day": ["Good day, traveller!", "The path goes on past those hills.", "Fine weather for the road."],
+        "evening": ["Time to light the fire, I think.", "The day went by so fast."],
+        "night": ["So many stars. Try to count them!", "I heard an owl earlier."],
+        "fire": ["Warm your hands, friend.", "Every road is shorter with a fire at its end."],
+        "rain": ["And I left my umbrella at home.", "The pond will be glad of it."],
+        "snow": ["Cold enough for you?", "Listen how quiet it is."],
+        "storm": ["That one was close!", "Not a day for the open road."]
+      }
+    }
+  ],
+  "seats": 2
+}

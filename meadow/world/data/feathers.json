@@ -1,0 +1,169 @@
+{
+  "name": "Black feathers",
+  "scene": 1526,
+  "hour": "day",
+  "start": { "at": [0.4, 19], "turn": 2.8, "tilt": 3 },
+  "quiet": { "kind": "fall", "seconds": null, "change": 1, "amount": 0, "wind": 0, "wild": 0, "pull": 0, "mute": 0, "weather": "calm" },
+  "stages": [
+    { "kind": "fall", "seconds": 14, "change": 11, "amount": 0.05, "wind": 0, "wild": 0.25, "pull": 0, "mute": 0.5, "weather": "hush" },
+    { "kind": "wind", "seconds": 15, "change": 8, "amount": 0.6, "wind": 13, "wild": 4.2, "pull": 0, "mute": 0.6, "weather": "gale" },
+    { "kind": "gather", "seconds": 10, "change": 10, "amount": 1, "wind": 4, "wild": 2.4, "pull": 1, "mute": 0.72, "weather": "whirl" },
+    { "kind": "whirl", "seconds": null, "change": 2, "amount": 1, "wind": 3, "wild": 1.8, "pull": 1, "mute": 0.72, "weather": "whirl" },
+    { "kind": "after", "seconds": null, "change": 0.35, "amount": 1, "wind": 0, "wild": 0.35, "pull": 0, "mute": 0, "weather": "calm", "hour": "sunset" }
+  ],
+  "feathers": {
+    "on": false,
+    "count": 65536, "fewer": 16384,
+    "length": [0.3, 0.78], "down": 0.2, "fall": [0.55, 1.05], "sway": 1.1,
+    "way": [1, -0.35], "gusts": 0.55, "ceiling": 26, "room": 58,
+    "shades": [
+      { "color": "#0B0C12", "share": 40 },
+      { "color": "#2C2E36", "share": 20 },
+      { "color": "#55585F", "share": 18 },
+      { "color": "#878A92", "share": 14 },
+      { "color": "#BFC2C9", "share": 8 }
+    ],
+    "sheen": "#3E5BA8", "edge": "#7A6BC4"
+  },
+  "tornado": {
+    "on": false,
+    "at": [-1.93, -28], "near": 28, "far": 28, "sweep": 0, "turnSeconds": 75,
+    "height": 46, "foot": 2.3, "top": 15, "spin": 2.6, "colors": ["#1D1F2B", "#6C7086"], "dust": "#6A6A78", "debris": 0,
+    "speed": 17, "lift": 6.5, "solid": 5.4, "sight": 24, "against": 1.7, "shake": 1
+  },
+  "punch": {
+    "reach": 12, "windUp": 0.13, "strike": 0.08, "hold": 0.12, "reachOut": 2.4, "back": 0.45,
+    "blast": 78, "blastArea": 60, "gust": 38, "gustLong": 13, "gustWide": 2.2, "arm": 0.9
+  },
+  "katana": {
+    "at": [1.1, 7], "turn": 25, "lean": 9, "sunk": 0.24, "length": 1.15, "near": 2.6,
+    "slashes": 5, "thinner": 0.12,
+    "windUp": 0.17, "strike": 0.11, "hold": 0.16, "back": 0.34,
+    "range": 24, "speed": 46, "wide": 4.2, "color": "#BFD0FF", "blast": 58, "nick": 26
+  },
+  "jump": {
+    "height": 1.4, "gravity": 16, "glow": "#A9C4FF", "floatGlow": "#D3B0FF", "bob": 0.45, "bobSeconds": 3.2,
+    "platforms": [
+      { "x": -2.8, "y": 0.25, "z": 3.2, "r": 1.4, "bounce": 16 },
+      { "x": 3.6, "y": 0.9, "z": 5.2, "r": 1.25 },
+      { "x": 5.2, "y": 1.7, "z": 2, "r": 1.15 },
+      { "x": 4.4, "y": 2.5, "z": -1.5, "r": 1.15 },
+      { "x": 2.2, "y": 3.1, "z": -4.6, "r": 1.3, "bounce": 14 },
+      { "x": 0.4, "y": 12, "z": -9.5, "r": 2 },
+      { "x": -1.8, "y": 12.9, "z": -13, "r": 1.8, "float": 4 }
+    ]
+  },
+  "slimes": {
+    "on": true, "wait": 3, "every": 2.4, "seconds": 60, "most": 18, "size": [0.75, 1.35], "hop": 0.75, "speed": 4.4, "pause": [0.22, 0.6], "touch": 8,
+    "colors": ["#4FCF7A", "#4AA8F0", "#F06FA8", "#F2B53A", "#9A6BEA"],
+    "from": [[-1.9, -27], [14, -22], [22.5, -8], [21, 9], [11, 23], [-10, 24], [-22, 10], [-22.5, -5], [-13, -22]]
+  },
+  "power": {
+    "at": [[-0.6, 1.25, -1.5], [4.4, 3.8, -1.5], [0.4, 13.3, -9.5]], "near": 1.5, "seconds": 12, "again": 22, "force": 30, "up": 9, "wider": 1.7, "color": "#66E6FF",
+    "holes": { "count": 3, "size": 0.014, "away": 0.14, "speed": 2.6, "glow": "#FFAE5E", "tiny": 0, "tinySize": 0.011, "rim": 0, "rimSize": 0.085 },
+    "field": { "reach": 8, "pull": 7, "swirl": 4.5, "keep": 2.3, "swallows": false, "swallow": 1.9, "swallowSeconds": 0.55, "strength": 0.1 }
+  },
+  "props": [
+    { "file": "cottage.glb", "height": 5.5, "lift": -0.25, "place": { "at": [7, 8.8], "turn": -45 }, "solid": 3, "eaves": 3,
+      "smoke": { "at": [0.96, 5.45, -0.66], "count": 26, "seconds": 7.5, "rise": 5, "drift": 5, "size": [0.17, 0.95], "color": "#D5D2CC", "strength": 0.5 } },
+    { "file": "cypress.glb", "height": 7.3, "place": { "at": [10.7, 11.2], "turn": 0 }, "solid": 0.55 },
+    { "file": "cypress.glb", "height": 6.4, "place": { "at": [9.2, 13], "turn": 130 }, "solid": 0.5 },
+    { "file": "windmill.glb", "height": 12, "lift": -0.45, "place": { "at": [9.5, -28], "turn": -14 }, "solid": 2.1, "eaves": 8,
+      "turns": { "part": "Sails", "seconds": 14, "gusts": 0.35 } },
+    { "file": "cypress.glb", "height": 7.6, "place": { "at": [16, -30], "turn": 60 }, "solid": 0.55 },
+    { "file": "plane-tree.glb", "height": 7, "place": { "at": [-9, 17], "turn": 0 }, "solid": 0.35 },
+    { "file": "plane-tree-2.glb", "height": 7.5, "place": { "at": [15.5, 17.5], "turn": 80 }, "solid": 0.35 },
+    { "file": "stone-pine.glb", "height": 8.5, "place": { "at": [-15, -27.5], "turn": 0 }, "solid": 0.4 }
+  ],
+  "illusions": {
+    "glow": "#FFAE5E",
+    "things": [
+      { "kind": "hole", "at": [-1.9, 7, -30], "radius": 1.9, "starts": 32 },
+      { "kind": "stone", "at": [15, 6.5, -1], "radius": 2.6, "starts": 20 }
+    ]
+  },
+  "cubes": {
+    "size": 1.3, "near": 2.1, "push": 15, "lift": 5, "color": "#2B2430", "glow": "#FF8F78",
+    "at": [[-4.6, 1.3, -5.5], [5.4, 1.3, -8.5], [6.6, 7.5, -6], [-5, 9.5, -7]]
+  },
+  "fly": { "seconds": 6, "sink": [0.15, 1.1], "speed": 7, "turn": 2.6, "lean": 0.09, "wider": 0.07, "wind": 0.12, "wake": 7 },
+  "rails": {
+    "speed": 11, "fastest": 21, "slope": 9, "boost": 8, "catch": 0.9, "reach": 3.2, "highest": 15, "hop": 1.6, "keep": 0.5, "lean": 0.05,
+    "color": "#3B4056", "glow": "#A9C4FF",
+    "lines": [
+      [[-1.9, 1, 13.5], [-4.4, 1.1, 11], [-7.8, 1.7, 6.6], [-10, 3.1, 1.2], [-9.6, 5.3, -4.6], [-8.9, 8, -10], [-8.7, 10.6, -14.6], [-7, 12.4, -18], [-4.4, 13.2, -18], [-3, 13.5, -15.4]],
+      [[3, 12.3, -9.9], [6.2, 11.3, -12], [8, 9.4, -16], [7.6, 7.2, -20], [5, 5, -21.9], [1.4, 3.5, -20.8], [-2.4, 2.7, -18.6], [-6.6, 2.3, -17.6], [-11, 2, -19.4], [-15, 2.4, -17.6]]
+    ]
+  },
+  "dash": { "speed": 25, "seconds": 0.18, "fade": 0.16, "inAir": 2, "rest": 0.5, "restInAir": 0.24, "wider": 0.16, "blur": 0.55, "wake": 24 },
+  "grass": { "share": 0.6, "size": 6.5, "colors": ["#C4527F", "#8A63C4", "#D9A032", "#CF6038", "#2F9691", "#D8D3C0"] },
+  "piano": {
+    "beatsPerMinute": 72, "wait": 2, "volume": 0.4, "reach": 34, "speed": 16, "hop": 0, "glow": "#FFC46B", "shine": 4, "shineSeconds": 0.8,
+    "loud": { "fall": 1, "wind": 0.9, "gather": 0.75, "whirl": 0.7, "after": 1 },
+    "before": {
+      "beats": 32,
+      "notes": [
+        [0, "A3", 0.5], [1, "E4", 0.4], [2, "C5", 0.7], [3, "B4", 0.45],
+        [4, "F3", 0.5], [5, "C4", 0.35], [6, "A4", 0.6], [7.5, "G4", 0.4],
+        [8, "C4", 0.5], [9, "G4", 0.4], [10, "E5", 0.75], [11, "D5", 0.5],
+        [12, "G3", 0.5], [13, "D4", 0.35], [14, "B4", 0.6],
+        [16, "D3", 0.5], [17, "A3", 0.35], [18, "F4", 0.5], [18.5, "A4", 0.5], [19, "D5", 0.7],
+        [20, "A2", 0.5], [21, "E4", 0.35], [22, "C5", 0.6], [23, "A4", 0.4],
+        [24, "E3", 0.5], [25, "B3", 0.35], [26, "G#4", 0.6], [27, "B4", 0.45],
+        [28, "A2", 0.5], [28.5, "E3", 0.3], [29, "A3", 0.35], [30, "E5", 0.65]
+      ]
+    },
+    "after": {
+      "beats": 32,
+      "notes": [
+        [0, "C3", 0.5], [0.5, "G3", 0.35], [1, "E4", 0.45], [2, "G4", 0.5], [3, "C5", 0.7],
+        [4, "B2", 0.5], [5, "D4", 0.4], [6, "G4", 0.5], [7, "B4", 0.6],
+        [8, "A2", 0.5], [9, "C4", 0.4], [10, "E4", 0.5], [11, "A4", 0.6],
+        [12, "F3", 0.5], [13, "A3", 0.4], [14, "C4", 0.45], [15, "F4", 0.6],
+        [16, "C3", 0.5], [17, "E4", 0.45], [18, "C5", 0.6], [19, "E5", 0.8],
+        [20, "G3", 0.5], [21, "D4", 0.4], [22, "B4", 0.55], [23, "D5", 0.7],
+        [24, "F3", 0.5], [25, "C4", 0.4], [26, "A4", 0.55], [27, "C5", 0.7],
+        [28, "C3", 0.5], [28.5, "G3", 0.35], [29, "E4", 0.5], [30, "C5", 0.7]
+      ]
+    }
+  },
+  "shake": { "seconds": 0.55, "strength": 0.05, "punch": 0.9, "slash": 0.85, "nick": 1.15, "last": 1.5, "lean": 0.045, "buzz": 0.9, "buzzSeconds": 1.1 },
+  "slow": { "hit": { "seconds": 0.5, "speed": 0.08 }, "last": { "seconds": 2.6, "speed": 0.12 } },
+  "lens": { "seconds": 0.6, "zoom": 0.2, "tilt": 0.07, "blur": 1, "bloom": 1.6 },
+  "burst": {
+    "light": "#FFFFFF", "dark": "#030306", "scene": 0.34,
+    "hit": { "seconds": 0.16, "fade": 0.3 },
+    "last": { "seconds": 1.7, "fade": 0.9 }
+  },
+  "weather": {
+    "hush": {
+      "name": "Hush", "chance": 0, "clouds": 1, "light": "#C3C8D2", "air": "#BFC6CF", "roof": ["#A4ACB8", "#D8DDE3"], "fog": 0.011, "wind": 0.45,
+      "rain": 0, "snow": 0, "leaves": 0, "wet": 0, "lying": 0, "strikes": 0, "tornado": 0, "rainbow": 0
+    },
+    "gale": {
+      "name": "Gale", "chance": 0, "clouds": 1, "light": "#A9AEBA", "air": "#A3A9B5", "roof": ["#717885", "#BFC5CE"], "fog": 0.0075, "wind": 3,
+      "rain": 0, "snow": 0, "leaves": 0, "wet": 0, "lying": 0, "strikes": 0, "tornado": 0, "rainbow": 0
+    },
+    "whirl": {
+      "name": "Whirl", "chance": 0, "clouds": 1, "light": "#A3A7B6", "air": "#9A9DAC", "roof": ["#454856", "#9DA1AF"], "fog": 0.0045, "wind": 3.6,
+      "rain": 0, "snow": 0, "leaves": 0, "wet": 0, "lying": 0, "strikes": 5, "tornado": 0, "rainbow": 0
+    },
+    "calm": {
+      "name": "Calm", "chance": 0, "clouds": 0, "light": "#FFFFFF", "air": "#C6D8DC", "roof": ["#8FA3AE", "#E8EEF0"], "fog": 0, "wind": 0.7,
+      "rain": 0, "snow": 0, "leaves": 0, "wet": 0, "lying": 0, "strikes": 0, "tornado": 0, "rainbow": 0
+    }
+  },
+  "sound": { "punch": 0.8, "burst": 1, "howl": 0.5, "take": 0.7, "slash": 0.8, "rail": 0.3, "pop": 0.5, "power": 0.7 },
+  "words": {
+    "go": "Walk to the tornado: W, and Shift to run",
+    "jump": "Space: jump, E: dash, hold E in the air: fly",
+    "power": "Blade enchanted: {left} s",
+    "score": "Slimes destroyed: {gone}",
+    "rail": "Jump onto the rail: Space",
+    "find": "Take the katana from the path, then walk to the tornado: W, and Shift to run",
+    "take": "Pick up the katana: click, or press F",
+    "slash": "Slash it! {left} to go: click, or press F",
+    "punch": "Punch it! Click, or press F",
+    "after": "R plays it again"
+  }
+}

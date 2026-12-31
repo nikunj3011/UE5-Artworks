@@ -1,0 +1,52 @@
+{
+  "change": { "seconds": 7, "wetSeconds": 9, "drySeconds": 30, "snowSeconds": 22, "meltSeconds": 12 },
+  "types": {
+    "clear": {
+      "name": "Clear", "chance": 8,
+      "clouds": 0, "light": "#FFFFFF", "air": "#C6D8DC", "roof": ["#8FA3AE", "#E8EEF0"], "fog": 0, "wind": 1,
+      "rain": 0, "snow": 0, "leaves": 0, "wet": 0, "lying": 0, "strikes": 0, "tornado": 0, "rainbow": 0
+    },
+    "windy": {
+      "name": "Windy", "chance": 2,
+      "clouds": 0.25, "light": "#E6E8E4", "air": "#BCD2DA", "roof": ["#8DA4B2", "#EDF2F2"], "fog": 0, "wind": 2.6,
+      "rain": 0, "snow": 0, "leaves": 1, "wet": 0, "lying": 0, "strikes": 0, "tornado": 0, "rainbow": 0
+    },
+    "fog": {
+      "name": "Fog", "chance": 2,
+      "clouds": 0.85, "light": "#CDD6D4", "air": "#C3D0CF", "roof": ["#B4C3C5", "#D3DDDB"], "fog": 0.026, "wind": 0.6,
+      "rain": 0, "snow": 0, "leaves": 0, "wet": 0.35, "lying": 0, "strikes": 0, "tornado": 0, "rainbow": 0
+    },
+    "rain": {
+      "name": "Rain", "chance": 2,
+      "clouds": 1, "light": "#B4C1C6", "air": "#93A8B0", "roof": ["#6E828E", "#A9BAC1"], "fog": 0.0062, "wind": 1.5,
+      "rain": 0.7, "snow": 0, "leaves": 0, "wet": 1, "lying": 0, "strikes": 0, "tornado": 0, "rainbow": 0
+    },
+    "storm": {
+      "name": "Thunderstorm", "chance": 1.5,
+      "clouds": 1, "light": "#8F9DAA", "air": "#6C7F8D", "roof": ["#3E4C5B", "#7C8D9A"], "fog": 0.0058, "wind": 2.6,
+      "rain": 1, "snow": 0, "leaves": 0.4, "wet": 1, "lying": 0, "strikes": 9, "tornado": 0, "rainbow": 0
+    },
+    "snow": {
+      "name": "Snow", "chance": 2,
+      "clouds": 1, "light": "#C6D0DA", "air": "#B3C1CE", "roof": ["#93A3B4", "#C4CFDA"], "fog": 0.0058, "wind": 0.8,
+      "rain": 0, "snow": 1, "leaves": 0, "wet": 0, "lying": 0.92, "strikes": 0, "tornado": 0, "rainbow": 0
+    },
+    "tornado": {
+      "name": "Tornado", "chance": 0.5,
+      "clouds": 1, "light": "#A3A995", "air": "#8D9A92", "roof": ["#4B5856", "#94A095"], "fog": 0.0026, "wind": 3.4,
+      "rain": 0, "snow": 0, "leaves": 1, "wet": 0, "lying": 0, "strikes": 4, "tornado": 1, "rainbow": 0
+    },
+    "rainbow": {
+      "name": "Sun shower", "chance": 1.5,
+      "clouds": 0.3, "light": "#F2EDE0", "air": "#BDD2DA", "roof": ["#8398A8", "#E4EBEE"], "fog": 0.0008, "wind": 1.1,
+      "rain": 0.3, "snow": 0, "leaves": 0, "wet": 0.8, "lying": 0, "strikes": 0, "tornado": 0, "rainbow": 1
+    }
+  },
+  "rain": { "count": 5200, "speed": 13, "length": 0.62, "width": 0.0045, "color": "#D5E4EC", "strength": 0.42, "splashes": 700 },
+  "snow": { "count": 5200, "speed": 1.15, "size": 0.05, "sway": 0.5, "color": "#F7FAFF" },
+  "leaves": { "count": 150, "speed": 6.5, "size": 0.12, "colors": ["#7FAE3F", "#C9A53A", "#B96A2C"] },
+  "lightning": { "near": 120, "far": 205, "spread": 30, "height": 105, "sheet": 0.45, "flash": 1, "color": "#DCE6FF" },
+  "tornado": { "near": 72, "far": 100, "sweep": 38, "turnSeconds": 75, "height": 64, "foot": 2.6, "top": 19, "spin": 1.5, "colors": ["#4C5552", "#A9ADA0"], "debris": 170 },
+  "rainbow": { "way": 13, "size": 26, "middle": -6, "width": 3.4, "strength": 0.32 },
+  "sound": { "rain": 0.5, "wind": 0.16, "thunder": 0.9 }
+}

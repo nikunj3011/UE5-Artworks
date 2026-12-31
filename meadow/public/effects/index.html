@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Meadow effects check</title>
+<meta name="claude:search" content="A checklist that compares lists of 3D game effects with what a small browser meadow game already has. Each effect says what it is, whether it is in, there in a simpler form or missing, and what to do about it. A to-do list at the top groups what to build next, such as physics, menus and sound. Search and filter by status. Green and white, with pictures from the game. Also called an effects audit or graphics feature list.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1c16);--ink:light-dark(#16261e,#e8f2ea);--soft:light-dark(#4b5f54,#a9bfb1);--field:light-dark(#e9f4e0,#17301f);--line:light-dark(#d5e2d3,#28453a);--deep:#1c4a32;--in:light-dark(#22713f,#7fd694);--some:light-dark(#8a5a00,#ffd36b);--none:light-dark(#5b6660,#9fb0a6);--pink:#d93a72}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+header{background:var(--deep);color:#fff}
+header img{display:block;width:100%;height:clamp(230px,44vw,520px);object-fit:cover;object-position:58% 70%}
+h1{font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 auto 12px}
+header p{max-width:1240px;margin:0 auto;font-size:17px;color:#dcebdd}header p span{display:block;max-width:68ch}
+.sums{display:grid;gap:14px;margin-top:24px}
+.sum{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:4px 16px;align-items:center}
+.bar{display:flex;height:34px;border-radius:17px;overflow:hidden;font-weight:700;font-size:14px}
+.bar i{white-space:nowrap;display:grid;place-items:center;font-style:normal;color:#12261c;min-width:30px}.bar .in{background:#8fe09a}.bar .some{background:#ffd36b}.bar .none{background:#ffffff38;color:#fff}
+@media(max-width:600px){.sum{grid-template-columns:minmax(0,1fr)}}
+.tools{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.tools>div{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input{font:inherit;color:inherit;background:var(--field);border:0;border-radius:22px;height:44px;padding:0 18px;flex:1 1 200px}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--field);border:0;border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--deep);color:#fff}
+:is(input,button,a):focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.tools .scroll{overflow-x:auto;display:flex;flex-wrap:nowrap;gap:18px;white-space:nowrap}.scroll a{flex:none;color:var(--in);padding:8px 0;font-weight:500}
+@media(max-width:900px){.tools{position:static}html{scroll-padding-top:8px}}
+h2{font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 auto 4px}
+section{padding:clamp(28px,4vw,48px) max(5vw,16px) 8px}section>*{max-width:1240px;margin-inline:auto}
+.count{color:var(--soft);margin:0 auto 14px}
+article{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:4px 28px}
+article.pic{grid-template-columns:minmax(0,250px) minmax(0,1fr) minmax(0,320px);background:var(--field);border:0;border-radius:18px;padding:20px;margin-block:10px}
+article img{width:100%;border-radius:12px;display:block;aspect-ratio:16/9;object-fit:cover}
+h3{font-size:17px;line-height:1.3;margin:0;font-weight:700}
+.tag{font-weight:700;font-size:14px;display:block;margin-top:2px}.tag.in{color:var(--in)}.tag.some{color:var(--some)}.tag.none{color:var(--none)}
+.cost{display:block;font-size:14px;color:var(--soft)}
+article p{margin:0 0 6px;max-width:68ch}article p b{font-weight:700}
+@media(max-width:900px){article.pic{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}article.pic>div:first-child{grid-column:1/-1;order:-2}article.pic img{order:-1}}
+@media(max-width:600px){article,article.pic{grid-template-columns:minmax(0,1fr)}article.pic{padding:14px}}
+@media(min-width:901px){#todo{scroll-margin-top:-130px}}.todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;align-items:start}
+.todo>div{background:var(--field);border-radius:18px;padding:20px}.todo>.first{background:var(--deep);color:#fff}
+.todo h3{font-size:20px;margin-bottom:2px}.todo .why{font-size:15px;opacity:.85;margin:0 0 12px}
+.todo ul{list-style:none;margin:0;padding:0}.todo li{position:relative;padding:7px 0 7px 32px;line-height:1.4}
+.todo li::before{content:"";position:absolute;left:8px;top:14px;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.6}
+.todo b{display:block}
+footer{background:var(--deep);color:#fff}footer h2{margin-bottom:14px}footer ul{margin:0 auto;padding-left:20px;max-width:1240px}footer li{max-width:75ch;margin-bottom:8px}footer p{margin-top:18px}
+#none{padding:40px max(5vw,16px)}
+</style></head><body>
+<header><img src="img/hero.jpg" alt="Night in the meadow: two people sit on logs by a campfire under the moon, a rabbit in the grass">
+<div class="band"><h1>The meadow already has 23 of the 150 effects, in full or in a simpler form</h1>
+<p><span>Checked against the game’s code on 30 December 2026. “Simpler version” means you see a similar result, made in a cheaper way. Every effect below says what it is, what you have now and whether it is worth adding.</span></p>
+<div class="sums" id="sums"></div></div></header>
+<section id="todo"><h2>To do</h2><p class="count" id="left"></p><div class="todo" id="list"></div></section><div class="tools"><div><input id="find" type="search" placeholder="Search effects" aria-label="Search effects"><span id="kinds" style="display:contents"></span></div><div class="scroll" id="links"></div></div>
+<main id="main"></main><p id="none" hidden>No effect matches. Try another word or choose All.</p>
+<footer class="band"><h2>Good to know</h2><ul><li>The “original 30” effects that the list mentions are not checked, because they were not in the text.</li><li>The second list seems to describe the island game, which may be a separate project.</li></ul></footer>
+<script>{
+const cost={L:'Low',M:'Medium',H:'High',X:'Extreme'},fit={A:'Worth adding here.',G:'Only if the game needs it.',U:'Leave this to Unreal or a later WebGPU version.'},word={in:'In the game',some:'Simpler version',none:'Missing'};
+// number|name|cost|status|what it is|what the game has, or for a missing one A, G or U|what is still missing|where to see it|picture
+const lists=[['Your 18 lighting effects',`
+|Global illumination approximation||none|Light that bounces off surfaces and colours what is near them.|G
+|Dynamic sunlight||in|A sun that changes the light on everything.|The sun moves from dawn to sunset and changes the colour of light, shade, haze and sky.|Seasons do not change it.|Time: Sunset|sunset
+|Moonlight||in|Cool light at night.|A moon with blue light, its own shadows and a glow round trees and grass.||Time: Night|night
+|Hemisphere lighting||some|Light from the sky above and the ground below.|Rocks and trunks are painted with sky light from above and warm light from below.|The real hemisphere light only reaches the grey opening room.|Any daytime scene|deer
+|Rim lighting||some|A bright edge that lifts things off the background.|Tree crowns glow at the edge when you look toward the sun or moon.|People, animals and rocks have none.|Time: Dawn|dawn
+|Dynamic shadows||in|Shadows that move with things and with the light.|Trees, rocks, people and animals cast soft-edged shadows. They grow long at sunset and fade under clouds.||Time: Sunset|sunset
+|Contact shadows||some|A soft dark patch where something touches the ground.|Every rock has a soft dark ring at its foot.|People and animals have none, so they can look as if they float a little.|Any rock|deer
+|Ambient occlusion approximation||some|Darker corners and hollows.|Hollows and cracks in the rocks are darker, and so is the foot of each rock.|Nothing darkens where other things meet.|Any rock|deer
+|Bloom||in|Bright spots glow softly.|Moon, fire, lightning and fireflies glow.|Left out on touch screens to stay fast.|Time: Night|night
+|Lens flare||none|Bright circles across the picture when the camera faces the sun.|A
+|God rays||in|Visible beams of sunlight.|Beams fall through the crowns of the near trees. They know the depth of the scene, so things stand in front of them.|Left out on touch screens.|Time: Dawn|dawn
+|Light streaks||none|A wide horizontal glare across bright lights.|G
+|Depth of field||none|What is far away or very near goes soft.|A
+|Tone mapping||in|Squeezes very bright light into what a screen can show.|Three.js NeutralToneMapping, the same as in your list.||Every scene|day
+|Emissive materials||some|Things that shine by themselves, such as lamps.|Flames, sparks, the moon and fireflies shine.|There are no lanterns, lamps or candles yet.|Time: Night|night
+|Light halos||in|A soft round glow that always faces you.|Fireflies, sparks and lightning have one.||Time: Night|night
+|Character lighting||none|A light that moves along with the player.|A
+|Light flickering||in|Firelight that never stays still.|The campfire’s flame and its light rise and fall together, and rain makes both weaker.||Time: Night, by the fire|hero`],
+['Advanced lighting',`
+1|Real-time path tracing|X|none|Follows every ray of light as in a film.|U
+2|Hardware ray-traced shadows|H|none|Exact shadows from ray-tracing hardware.|U
+3|Ray-traced reflections|H|none|True reflections of everything, also of what is off screen.|U
+4|Ray-traced ambient occlusion|H|none|Exact darkening in corners.|U
+5|ReSTIR direct illumination|H|none|Lights a scene with thousands of lamps.|U
+6|ReSTIR global illumination|X|none|The same idea for bounced light.|U
+7|Dynamic diffuse global illumination|H|none|Bounced light stored in a grid of points.|U
+8|Voxel cone tracing|H|none|Bounced light through a world made of small boxes.|U
+9|Radiance cascades|H|none|A newer way to work out soft bounced light.|U
+10|Light propagation volumes|M|none|Lets light spread from cell to cell.|G
+11|Ray-traced caustics|X|none|Bright dancing patterns under water or behind glass.|U
+12|IES light profiles|L|none|The true beam shape of real lamps.|G
+13|Physically based area lights|M|none|Light from windows and panels instead of points.|G
+14|Dynamic emissive surface lighting|H|some|Glowing surfaces light up what is near them.|The campfire lights the ground, logs, people and grass round it.|It is a lamp placed in the fire, not light from the surface itself.|Time: Night, by the fire|hero
+15|Light cookies and projected patterns|L|in|Patterned light, such as the shadow of leaves.|Cloud shadows travel over the hills, and flecks of sun fall through the leaves.|Not on touch screens.|Time: Day, under a tree|day`],
+['Shadows and surfaces',`
+16|Virtual shadow maps|H|none|Very fine shadows at every distance.|U
+17|Cascaded shadow maps|M|none|Several shadow maps, sharp near you and coarse far off. The game uses one map that reaches about 65 metres ahead.|G
+18|Percentage-closer soft shadows|M|none|Shadows that get softer farther from the thing that casts them.|A
+19|Screen-space contact shadows|M|some|Small shadows right where things touch.|Soft dark rings under rocks.|They do not come from the picture itself, and people and animals have none.|Any rock|deer
+20|Distance-field shadows|H|none|Soft shadows for far-off things.|U
+21|Coloured transparent shadows|M|none|Tinted shadows from coloured glass or thin cloth.|G
+22|Subsurface scattering|M|some|Light that shines through skin, leaves or wax.|Grass, petals and leaves glow when the sun is behind them.|Skin has none.|Time: Sunset|sunset
+23|Anisotropic metallic reflections|M|none|The stretched shine of brushed metal or hair.|G
+24|Parallax occlusion mapping|M|none|Makes a flat texture look deep.|G
+25|Relief mapping|M|none|A more exact form of the same trick.|G
+26|Adaptive displacement mapping|H|none|Really moves the surface to follow its texture.|U
+27|Microdetail normal mapping|L|in|Fine grain that you see from close by.|Rocks show small pits and grain when you stand next to them.|Only rocks have it.|Walk up to a rock|deer
+28|Triplanar texture projection|M|in|Lays a texture on from three sides, so it never stretches.|Used for all the brush strokes on the rocks.||Any rock|deer
+29|Detail-preserving texture blending|M|none|Mixes two textures without making them blurry.|G
+30|Stochastic texture tiling|M|none|Hides the repeats in a large texture. The ground is painted by maths, so it has no repeats to hide.|G`],
+['Materials',`
+31|Dynamic rain wetness|L|in|Surfaces get darker when it rains.|Earth, rocks, trunks and models darken in about 9 seconds and dry in about 30.|Leaves and grass stay dry.|Weather: Rain|rain
+32|Water absorption into surfaces|M|none|Water soaks in and spreads.|G
+33|Dynamic mud accumulation|M|none|Mud builds up on shoes and ground.|G
+34|Progressive rust and corrosion|L|none|Metal ages. There is no metal in the meadow.|G
+35|Burning and charring materials|M|none|Things turn black as they burn.|A
+36|Dynamic frost formation|M|none|Ice crystals grow over a surface.|G
+37|Ice cracking and propagation|M|some|Ice breaks and the cracks spread.|The frozen pond has painted cracks.|They never grow, and you cannot walk on the ice.|Weather: Snow, at the pond|ice
+38|Iridescent surfaces|L|none|Colours that change as you move, like a beetle.|G
+39|Thin-film interference|M|none|The colours of soap bubbles and oil.|G
+40|Holographic materials|L|none|See-through science-fiction pictures.|G
+41|Clear-coat automotive paint|M|none|Shiny lacquer over paint.|G
+42|Velvet and fabric sheen|L|none|The soft edge glow of cloth.|G
+43|Gemstone internal reflections|H|none|Light that bounces inside a jewel.|G
+44|Procedural material dissolution|L|some|Something breaks up into pieces or dust.|In the opening the grey room comes apart square by square and turns into the meadow.|Nothing else can dissolve.|Press Space|opening
+45|Dynamic dirt, scratches and damage|L|none|Wear that grows with use.|G`],
+['Camera and photography',`
+46|Anamorphic lens simulation|M|none|The wide film look with oval blur and long flares.|G
+47|Lens breathing|L|none|The picture grows slightly as the focus moves.|G
+48|Barrel and pincushion distortion|L|none|Bends the edges of the picture.|G
+49|Automatic exposure adaptation|L|none|The camera gets used to bright and dark places.|A
+50|Eye adaptation to darkness|L|none|You slowly see more in the dark.|A
+51|Lens dirt and smudges|L|none|Marks on the glass that show in bright light.|G
+52|Water running down the lens|M|none|Raindrops on the camera.|G
+53|Condensation on the lens|L|none|A fogged-up camera.|G
+54|Rolling shutter simulation|M|none|Fast movement looks slanted.|G
+55|Dolly zoom|L|none|The background stretches while the subject stays the same size.|G
+56|Handheld camera simulation|L|some|The camera moves a little, as if held by hand.|The first view sways slowly.|It stops as soon as you move, and there is no walking bob.|Open a scene and wait|day
+57|Procedural camera inertia|L|in|The camera starts and stops softly.|Walking, turning and changing height all ease in and out.||Walk or drag|day
+58|Cinematic rack focus|M|none|The focus moves from one thing to another.|G
+59|Dynamic letterboxing|L|none|Black bars for film scenes.|G
+60|Camera collision avoidance|L|some|The camera never goes into things.|You cannot walk into trees, rocks, the pond, the fire, logs, animals or people.|It is made for looking through your own eyes. A camera behind a character would need more.|Walk into a tree|day`],
+['Ground and terrain',`
+61|Real-time terrain deformation|H|none|The ground changes shape while you play.|G
+62|Procedural terrain erosion|H|none|Water carves valleys over time.|U
+63|Wind-driven sand dunes|H|none|Dunes that wander.|G
+64|Sand piling up against objects|M|none|Drifts form beside walls.|G
+65|Dynamic snow accumulation|M|in|Snow builds up while it falls.|It covers ground, grass, trees, rocks and logs in about 22 seconds and melts in about 12.|It has no depth, so feet leave no prints.|Weather: Snow|snow
+66|Avalanche simulation|H|none|A slope of snow breaks loose.|U
+67|Landslides and rockfalls|H|none|Hillsides give way.|G
+68|Dynamic earthquakes|M|none|The ground shakes.|G
+69|Ground fissure propagation|M|none|Cracks open in the ground.|G
+70|Dynamic crater generation|M|none|Impacts leave holes.|G
+71|Terrain tessellation|H|none|Adds detail to the ground near you.|U
+72|Procedural cave generation|M|none|Makes caves by rule.|G
+73|Runtime terrain painting|M|none|Change grass, sand and paths while playing.|G
+74|Vehicle tracks and lasting ruts|M|none|Wheels leave marks.|G
+75|Surface displacement under pressure|M|none|Footprints in snow, sand or mud.|A`],
+['Weather and nature',`
+76|Sandstorms with visibility loss|H|none|A wall of dust hides everything.|G
+77|Tornado and vortex simulation|H|some|A spinning funnel of air.|A funnel with dust and flying debris that wanders outside the area you can walk in.|It is animated, not simulated. It cannot lift or break anything.|Weather: Tornado|tornado
+78|Dynamic hurricanes|X|none|A giant storm that moves over the map.|U
+79|Localized weather cells|M|none|Rain in one place while the sun shines in another.|G
+80|Forest fire propagation|H|none|Fire spreads from tree to tree.|G
+81|Dynamic flooding|H|none|Water rises and covers the land.|G
+82|Hailstorms with bouncing particles|M|none|Ice that falls and bounces.|A
+83|Dust devils|M|none|Small whirls of dust.|G
+84|Wind-driven debris|M|in|Things blown along by the wind.|Leaves tumble past in the wind, and the tornado carries debris.||Weather: Windy|windy
+85|Meteor showers and impacts|M|none|Shooting stars, or rocks that hit the ground.|A
+86|Solar and lunar eclipses|L|none|The moon covers the sun.|G
+87|Atmospheric light pillars|M|none|Upright beams over lights in icy air.|G
+88|Mirage and atmospheric refraction|M|none|Hot air makes things shimmer.|G
+89|Procedural planetary rings|M|none|A ringed planet in the sky.|G
+90|Dynamic astronomical sky|M|some|A sky with true positions of sun, moon and stars.|The sun crosses the sky, and there are twinkling stars, a pale star band and a moon.|The stars stand still and are not real constellations. The moon has no phases.|Time: Night|night`],
+['Water and liquids',`
+91|Shallow-water simulation|H|none|Waves that spread and bounce off the shore.|G
+92|SPH particle-based fluids|X|none|Water made of many small drops.|U
+93|FLIP fluid simulation|X|none|Film-quality water.|U
+94|Interactive waterfalls|M|some|Falling water that reacts to things in it.|A thin waterfall on the far mountain.|It is too far away to reach or touch.|Look at the tall mountain|shower
+95|Procedural river flow maps|M|none|Water that flows round bends and stones.|G
+96|Shoreline foam generation|M|in|White lines where water meets land.|Thin bright lines run in to the shore of the pond.||At the pond|ring
+97|Dynamic whitewater|H|none|Foam in rapids.|G
+98|Water buoyancy physics|M|none|Things float and bob. The lily pads bob, but by a fixed movement.|G
+99|Character water displacement|M|none|Water moves when someone steps in.|A
+100|Water surface tension simulation|H|none|Drops hold together and cling.|U
+101|Dynamic puddle formation|M|in|Puddles form in the rain.|They grow in the hollows of the bare earth, take on the colour of the sky and dry up afterwards.|They only form on earth and sand.|Weather: Rain|rain
+102|Liquid inside moving containers|M|none|A drink that sloshes in its glass.|G
+103|Lava flow simulation|H|none|Glowing rock that creeps along.|G
+104|Oil and water interaction|H|none|Two liquids that do not mix.|U
+105|Water freezing and melting|H|in|Water turns to ice and back.|In snow the ripples stop and the pond turns to ice with snow on it. It thaws when the weather changes.|The change is only visual.|Weather: Snow, at the pond|ice`],
+['Characters',`
+106|Motion matching|M|none|Picks the best moment from many recorded movements. It needs a large set of recordings.|U
+107|Motion warping|L|none|Adjusts a movement so a hand or foot lands exactly.|G
+108|Animation inertialization|L|none|A smooth way to switch movements. The game fades between them instead.|G
+109|Procedural muscle deformation|H|none|Muscles bulge under the skin.|U
+110|Machine-learning mesh deformation|H|none|A trained model shapes skin and cloth.|U
+111|Facial blend shapes|M|none|Faces that can smile, frown and talk.|A
+112|Eye movement|L|none|Eyes that look round and at you.|A
+113|Dynamic pupil dilation|L|none|Pupils that grow in the dark.|G
+114|Procedural blinking|L|none|Characters blink.|A
+115|Emotion-driven facial animation|M|none|The face shows how someone feels.|G
+116|Real-time lip sync|M|none|The mouth follows speech. The people speak in text bubbles, without a voice.|G
+117|Secondary soft-body physics|M|none|Hair and cloth that swing by themselves. Meera’s braid sways, but as part of her movements.|G
+118|Active ragdoll physics|M|none|A body that keeps its balance when pushed.|G
+119|Physical hit reactions|M|none|Bodies react to blows.|G
+120|Procedural balance and weight shifting|M|some|People shift their weight and keep their balance.|Meera and Kabir lean from leg to leg while they stand.|It is a fixed movement and does not react to slopes.|Stand near them|kabir`],
+['Combat, magic and science fiction',`
+121|Energy shield impact deformation|M|none|A shield that ripples when hit.|G
+122|Hexagonal force field|L|none|A shield of six-sided tiles.|G
+123|Sword and weapon trails|L|some|A streak behind something fast.|Ribbons of light race over the ground in the opening.|They are not joined to anything that a player holds.|Press Space|day
+124|Energy beam charging|M|none|Light gathers before a shot.|G
+125|Laser cutting and molten edges|M|none|Glowing cuts through metal.|G
+126|Plasma arcs between objects|M|none|Sparks that jump. The storm’s lightning only goes from cloud to ground.|G
+127|Gravity distortion fields|M|none|Space bends round a point.|G
+128|Black hole lensing|H|none|Light curves round a black hole.|G
+129|Time-freeze particle suspension|L|none|Rain hangs still in the air.|G
+130|Afterimages and speed clones|M|none|Copies trail behind a fast character.|G
+131|Teleportation disintegration|M|none|Someone breaks into dust and reappears.|G
+132|Magical rune projection|L|none|Glowing signs on the ground.|G
+133|Energy absorption into characters|M|none|Light streams into someone.|G
+134|Procedural transformation sequences|H|none|One shape turns into another.|G
+135|Dimensional environment fragmentation|H|none|The world breaks into floating pieces.|G`],
+['Speed and rendering technology',`
+136|Virtualized geometry|H|none|Unreal’s Nanite: millions of triangles, drawn only where you see them.|U
+137|Mesh shaders|M|none|A newer way to send shapes to the graphics card. Browsers do not offer it.|U
+138|GPU-driven indirect rendering|M|none|The graphics card decides what to draw.|U
+139|Hierarchical Z-buffer culling|L|none|Skips what is hidden behind other things.|G
+140|Hierarchical level of detail|L|none|Joins far-off things into simple ones. Flowers already swap to a simple shape far away, but each by itself.|G
+141|Octahedral impostors|L|some|Far trees as flat pictures taken from many sides.|The farthest trees are flat painted cards that turn to face you.|They look the same from every side.|Look at the far hills|day
+142|Virtual texture streaming|M|none|Loads only the parts of textures you see.|U
+143|Procedural world partitioning|L|none|Splits a large map into tiles.|G
+144|Asynchronous asset streaming|L|none|Loads things while you play. The meadow loads everything at the start.|G
+145|Variable-rate shading|L|none|Less detail where nobody looks. Browsers do not offer it.|U
+146|Foveated rendering|L|none|Sharp only where the eye looks, for VR headsets.|G
+147|Neural super-resolution|M|none|AI makes a small picture large.|U
+148|AI frame generation|M|none|AI adds pictures in between.|U
+149|Neural ray reconstruction|H|none|AI cleans up ray-traced light.|U
+150|Dynamic resolution scaling|L|none|Lowers the sharpness by itself when things get slow.|A`],
+['25 experimental ideas',`
+|World folding||none|Buildings and land fold over the player.|G
+|Reality peeling||in|One place peels away and shows another.|The opening does exactly this: a grey test room peels away in a wave and the meadow grows behind it.||Press Space|opening
+|Infinite architecture||none|Rooms that repeat for ever.|G
+|Non-Euclidean spaces||none|A room larger inside than outside.|G
+|Time reversal||none|Broken things put themselves back together.|G
+|Memory reconstruction||none|A place builds itself from fragments.|G
+|Gravity inversion||none|Everything falls upward.|G
+|Fractal environments||none|Endless mathematical shapes.|G
+|Dimension switching||none|Several versions of one place.|G
+|Dynamic scale shifting||none|A small thing becomes enormous.|G
+|Temporal echoes||none|You see what you did before.|G
+|Reality corruption||none|The world glitches more and more.|G
+|Shadow creatures||none|Beings step out of shadows.|G
+|Living architecture||none|Buildings breathe and move.|G
+|Matter reconstruction||none|Things form out of dust.|G
+|Quantum duplication||none|Several states of one thing at once.|G
+|Frequency visualization||none|Sound becomes shapes.|G
+|Emotion-driven environments||none|The world follows somebody’s mood.|G
+|Dream transitions||none|Places change while you walk.|G
+|Reverse entropy||none|A ruined place slowly heals.|G
+|Celestial collapse||none|Stars fall apart overhead.|G
+|Perspective puzzles||none|Things change size with your point of view.|G
+|Ink-wash rendering||none|The world as a moving ink painting. The meadow has a painted anime look, but not ink.|G
+|Animated brush strokes||none|Strokes that keep redrawing themselves. The meadow’s strokes stand still.|G
+|Sound-driven terrain||none|Mountains move to music.|G`]];
+// heading|why, then one line for each thing: name|what it means
+const todo=[`Physics base|Start here: any kind of game needs it.
+Gravity, jumping and landing|You jump, fall and land instead of only gliding over the ground.
+Things to move|Sticks, stones and logs that you push, pick up, carry and throw. About 30 at first, so that it stays fast.
+Impacts|A different sound and puff of dust on grass, stone and water.`,`Game basics|What turns the meadow into a game.
+Pick a main goal|Still open. My suggestion: keep the fire alive until dawn.
+Start menu and pause|Begin, stop and carry on.
+Goal on screen|What to do now, and how far you are.
+Inventory|What you carry, and how much fits.
+Settings|Volume, mouse speed and picture quality.
+Saving|Progress, best result and settings stay when you close the page.`,`World that reacts|Builds on the physics base.
+Water you can touch|Things float or sink, with splashes and rings.
+Wind that pushes|Storms blow light things about, and the tornado pulls them in.
+Footprints|In snow and wet sand.
+Plants that spring back|Reeds and branches bend when you brush past.
+Ice you can walk on|When snow has frozen the pond.
+Rain that puts out the fire|And you can light it again.`,`Bigger physics|Later, one at a time.
+Fire that spreads|Dry grass catches, wind carries it on and rain puts it out. Burnt ground turns black.
+Cloth and rope|A flag and a swing.
+Things that break|Pots and crates that fall to pieces.`,`Light and camera|Small, and they suit this style.
+Lantern that follows you|A flickering light for the night.
+Lens flare|When you look toward the sun. Off on phones.
+Soft background blur|Far things go a little out of focus. Off on phones.
+Softer shadows|Sharp at the foot of a tree, soft at its top.
+Eyes that get used to the dark|The picture slowly adapts to light and dark.
+Hail and shooting stars|One more kind of weather, and something for clear nights.
+Automatic picture quality|Gets a little less sharp when the computer is slow.`,`Characters|So that they seem alive.
+Blinking|For people and animals.
+Eyes that look at you|When you come close.
+Faces that can smile|When they greet you.
+Soft shadows under feet|So that nobody seems to float.
+Real conversations|With choices, instead of single lines.`,`Sound|All made by code, like the sounds so far.
+Footsteps|Different on grass, sand, snow and in water.
+Sound with a direction|The fire crackles from where it burns.
+Music|Calm and in the background, with its own volume.`,`World and life|Ideas from our talks. Pick from these.
+Small homestead|Cottage, fence, well, bench, signpost and lanterns along the path.
+More animals|Ducks and fish in the pond, a dog and cows.
+Stream and bridge|Running water that crosses the path.
+Befriend the deer|Come closer slowly, and offer food.
+Rare surprises|A small find in every scene and, now and then, something special.`,`Project|Around the game itself.
+First Git commit|Nothing is saved in Git yet. Best done before the next big change.
+Phone controls|Walking and buttons on a touch screen, then a test on a real phone.
+Listen to the sounds|Rain, thunder and crickets need a human ear.
+Your own 3D models|Put the .glb files in the folder, and they get a place.
+Larger map|2 × 2 km, loaded in pieces.
+Unreal version|After the web version works.`].map(t=>t.split('\n').map(l=>l.split('|')));
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),$=i=>document.getElementById(i);
+const all=lists.map(([title,text],n)=>({title,id:'part-'+n,rows:text.trim().split('\n').map(l=>{const [no,name,c,st,what,a='',b='',see='',img='']=l.split('|');return{no,name,c,st,what,a,b,see,img}})}));
+const tally=rows=>['in','some','none'].map(k=>[k,rows.filter(r=>r.st===k).length]);
+const main150=all.slice(1,-1).flatMap(p=>p.rows);
+$('sums').innerHTML=[['The 150 effects',main150],['18 lighting effects',all[0].rows],['25 experimental ideas',all.at(-1).rows]].map(([t,r])=>`<div class="sum"><b>${t}</b><div class="bar">${tally(r).filter(([,n])=>n).map(([k,n])=>`<i class="${k}" style="flex:${n} 1 0">${n}${n/r.length>.22?' '+{in:'in the game',some:'simpler',none:'missing'}[k]:''}</i>`).join('')}</div></div>`).join('');
+$('main').innerHTML=all.map(p=>`<section id="${p.id}"><h2>${p.title}</h2><p class="count">${tally(p.rows).filter(([,n])=>n).map(([k,n])=>n+' '+{in:'in the game',some:'in a simpler version',none:'missing'}[k]).join(', ')}</p>${p.rows.map(r=>`<article class="${r.img?'pic':''}" data-s="${r.st}" data-t="${esc((r.no+' '+r.name+' '+r.what+' '+r.a+' '+r.b).toLowerCase())}"><div><h3>${r.no?r.no+'. ':''}${esc(r.name)}</h3><span class="tag ${r.st}">${word[r.st]}</span>${r.c?`<span class="cost">Load on graphics card: ${cost[r.c].toLowerCase()}</span>`:''}</div><div><p>${esc(r.what)}</p>${r.st==='none'?`<p><b>Advice:</b> ${fit[r.a]}</p>`:`<p><b>You have:</b> ${esc(r.a)}</p>${r.b?`<p><b>Not there:</b> ${esc(r.b)}</p>`:''}<p><b>See it:</b> ${esc(r.see)}</p>`}</div>${r.img?`<img src="img/${r.img}.jpg" alt="The meadow: ${esc(r.name.toLowerCase())}" loading="lazy">`:''}</article>`).join('')}</section>`).join('');
+$('links').innerHTML='<a href="#todo">To do</a>'+all.map(p=>`<a href="#${p.id}">${p.title}</a>`).join('');
+$('list').innerHTML=todo.map(([[name,why],...rows],i)=>`<div class="${i?'':'first'}"><h3>${esc(name)}</h3><p class="why">${esc(why)}</p><ul>${rows.map(([t,d])=>`<li><b>${esc(t)}</b>${esc(d)}</li>`).join('')}</ul></div>`).join('');
+$('left').textContent=todo.reduce((n,[,...rows])=>n+rows.length,0)+' things to build or do. None has been started.';
+let kind='all';
+const every=all.flatMap(p=>p.rows),show=()=>{const q=$('find').value.trim().toLowerCase();let left=0;document.querySelectorAll('main section').forEach(s=>{let n=0;s.querySelectorAll('article').forEach(a=>{a.hidden=!((kind==='all'||a.dataset.s===kind)&&a.dataset.t.includes(q));a.style.display=a.hidden?'none':'';n+=!a.hidden});s.hidden=!n;left+=n});$('none').hidden=left>0};
+$('kinds').innerHTML=[['all','All',every.length],...tally(every).map(([k,n])=>[k,word[k],n])].map(([k,t,n])=>`<button id="show-${k}" data-k="${k}" aria-pressed="${k==='all'}">${t} (${n})</button>`).join('');
+$('kinds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;document.querySelectorAll('#kinds button').forEach(x=>x.setAttribute('aria-pressed',x===b));show()});
+$('find').addEventListener('input',show);
+window.counts=[tally(main150),tally(all[0].rows),tally(all.at(-1).rows),tally(every)];
+}</script></body></html>
