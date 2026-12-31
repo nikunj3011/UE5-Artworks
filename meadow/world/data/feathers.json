@@ -165,5 +165,16 @@
     "slash": "Slash it! {left} to go: click, or press F",
     "punch": "Punch it! Click, or press F",
     "after": "R plays it again"
-  }
+  },
+  "wordsOnTouch": {
+    "go": "Walk to the tornado, and push the stick to its edge to run",
+    "jump": "Tap Jump, tap Dash, or hold Dash in the air to fly",
+    "rail": "Jump onto the rail: tap Jump",
+    "find": "Take the katana from the path, then walk to the tornado",
+    "take": "Pick up the katana: tap Take",
+    "slash": "Slash it! {left} to go: tap Slash",
+    "punch": "Punch it! Tap Punch",
+    "after": "Start again is in the menu"
+  },
+  "strikeButton": { "punch": "Punch", "take": "Take", "slash": "Slash" }
 }

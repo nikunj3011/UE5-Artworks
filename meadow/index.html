@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <title>Anime Meadow</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <style>
-      html, body { margin: 0; height: 100%; overflow: hidden; background: #27343c; }
+      html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #27343c; }
       canvas { display: block; touch-action: none; }
       #note { position: fixed; inset: 0; display: grid; place-items: center; color: #dfe9ea; font: 16px system-ui, sans-serif; pointer-events: none; }
       #bar { position: fixed; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #fff; font: 14px system-ui, sans-serif; text-shadow: 0 1px 3px #0009; }
@@ -37,24 +37,61 @@
       .speech.shown { opacity: 1; transform: translate(-50%, -100%); }
       .speech b { display: block; font-size: 12px; color: #8a5a1c; }
       @media (prefers-reduced-motion: reduce) { .speech, #words { transition: none; } }
+
+      /* Touch screens: a stick, buttons, and the bar behind a menu. */
+      body { --left: max(12px, env(safe-area-inset-left)); --right: max(12px, env(safe-area-inset-right)); --top: max(12px, env(safe-area-inset-top)); --bottom: max(16px, env(safe-area-inset-bottom)); }
+      body:not(.touch) .on-touch, body.touch .key { display: none !important; }
+      body.touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+      #stick { position: fixed; left: calc(var(--left) + 8px); bottom: calc(var(--bottom) + 8px); box-sizing: border-box; display: grid; place-items: center; width: 136px; height: 136px; border: 2px solid #ffffff80; border-radius: 50%; background: #16302c66; touch-action: none; }
+      #stick i { width: 58px; height: 58px; border-radius: 50%; background: #ffffffd9; box-shadow: 0 2px 8px #0006; }
+      @media (max-width: 350px) { #stick { left: var(--left); width: 118px; height: 118px; } }
+      #stick.runs { border-color: #ffd39a; }
+      #stick.runs i { background: #ffd39a; }
+      #pads { position: fixed; right: calc(var(--right) + 4px); bottom: calc(var(--bottom) + 8px); display: grid; grid-auto-flow: row; gap: 10px; touch-action: none; }
+      body.level #pads { grid-template-columns: auto auto; }
+      #pads button { width: 70px; height: 70px; padding: 0; border: 2px solid #ffffff80; border-radius: 50%; background: #16302ca6; color: #fff; font: 600 15px system-ui, sans-serif; touch-action: none; }
+      #pads button.held { border-color: #ffd39a; background: #16302c; }
+      #strike { grid-column: 2; }
+      /* Until the meadow has grown there is nowhere to go. */
+      #note ~ #stick, #note ~ #pads { display: none; }
+      #menu { position: fixed; left: var(--left); top: var(--top); min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #16302ccc; color: #fff; font: 600 15px system-ui, sans-serif; }
+      #menu:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+      body.touch #bar { left: var(--left); top: calc(var(--top) + 52px); bottom: auto; box-sizing: border-box; display: none; flex-flow: column; align-items: stretch; width: 240px; max-width: calc(100vw - 24px); max-height: calc(100dvh - var(--top) - 64px); overflow-y: auto; overscroll-behavior: contain; padding: 12px; border-radius: 18px; background: #0d1f1ceb; font-size: 16px; text-shadow: none; z-index: 1; }
+      body.touch #bar.open { display: flex; }
+      body.touch #bar button, body.touch #bar select { flex: none; min-height: 44px; border-radius: 22px; background: #2a4a44; }
+      body.touch #bar label { justify-content: space-between; }
+      body.touch #words { top: calc(var(--top) + 60px); bottom: auto; width: max-content; box-sizing: border-box; font-size: 16px; }
+      body.touch #score { left: auto; right: var(--right); top: var(--top); max-width: calc(100vw - 130px); font-size: 14px; white-space: normal; text-align: right; transform: none; }
+      body.touch #air { top: calc(var(--top) + 50px); bottom: auto; }
     </style>
   </head>
   <body>
     <p id="note" role="status">Growing the meadow…</p>
     <div id="bar">
-      <button id="new-scene" type="button">New scene (N)</button>
-      <button id="original" type="button">Original (O)</button>
-      <button id="open-feathers" class="meadow" type="button">Black feathers (L)</button>
-      <button id="restart" class="in-level" type="button">Start again (R)</button>
-      <button id="save-layout" class="meadow" type="button">Save layout (X)</button>
-      <button id="open-plans" type="button">Effects and to-do (I)</button>
-      <label class="meadow">Time (T) <select id="time"></select></label>
-      <label class="meadow">Weather (C) <select id="weather"></select></label>
+      <button id="new-scene" type="button">New scene<span class="key"> (N)</span></button>
+      <button id="original" type="button">Original<span class="key"> (O)</span></button>
+      <button id="open-feathers" class="meadow" type="button">Black feathers<span class="key"> (L)</span></button>
+      <button id="restart" class="in-level" type="button">Start again<span class="key"> (R)</span></button>
+      <button id="save-layout" class="meadow" type="button">Save layout<span class="key"> (X)</span></button>
+      <button id="open-plans" type="button">Effects and to-do<span class="key"> (I)</span></button>
+      <button class="on-touch meadow" type="button" data-key="Space">Play the reveal again</button>
+      <button class="on-touch" type="button" data-key="KeyM">Sound off or on</button>
+      <label class="meadow">Time<span class="key"> (T)</span> <select id="time"></select></label>
+      <label class="meadow">Weather<span class="key"> (C)</span> <select id="weather"></select></label>
       <p id="name"></p>
     </div>
     <p id="words" class="in-level" role="status"></p>
     <p id="score" class="in-level"></p>
     <div id="air" class="in-level" aria-hidden="true"><i></i></div>
+    <button id="menu" class="on-touch" type="button" aria-expanded="false" aria-controls="bar">Menu</button>
+    <div id="stick" class="on-touch" aria-hidden="true"><i></i></div>
+    <div id="pads" class="on-touch">
+      <button class="meadow" type="button" data-key="PageUp">Higher</button>
+      <button class="meadow" type="button" data-key="PageDown">Lower</button>
+      <button id="strike" class="in-level" type="button" data-key="KeyF">Punch</button>
+      <button class="in-level" type="button" data-key="KeyE">Dash</button>
+      <button class="in-level" type="button" data-key="Space">Jump</button>
+    </div>
     <dialog id="plans" aria-label="Effects and to-do list"><button type="button">Close</button></dialog>
     <script type="module" src="/start.ts"></script>
   </body>

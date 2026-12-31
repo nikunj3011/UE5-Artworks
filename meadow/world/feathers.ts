@@ -9,7 +9,7 @@ import { flare, impact } from '../game/src/fx/screen';
 import { finish } from '../game/src/reveal';
 import { settings } from '../game/src/settings';
 import { heard, toggleSound } from '../game/src/sound';
-import { camera, listener, lookFrom, swept, walker } from '../game/src/view';
+import { camera, listener, lookFrom, steering, swept, walker } from '../game/src/view';
 import data from './data/feathers.json';
 import { jumpHour, turnHour } from './daytime';
 import { Cubes } from './logic/cubes';
@@ -38,6 +38,7 @@ import { SmokeView } from './visuals/smoke';
 import { OrbsView, SlimesView } from './visuals/slimes';
 import { enchantIn, enchanted, steel } from './visuals/steel';
 import { TornadoView } from './visuals/tornado';
+import { touch } from './touch';
 import { jumpWeather, learnWeather, turnWeather } from './weather';
 
 /** The level of the black feathers. `data/feathers.json` says how much of everything, `logic/feathers.ts` what happens when. */
@@ -156,6 +157,9 @@ const gentle = matchMedia('(prefers-reduced-motion: reduce)');
 const wall = { x: level.tornado.at[0], z: level.tornado.at[1], r: level.tornado.solid };
 
 const words = document.getElementById('words');
+/** On touch screens the words name the buttons there, not the keys. */
+const wordsOnTouch = { ...level.words, ...level.wordsOnTouch };
+const strikeButton = document.getElementById('strike');
 let said = '';
 function say(text: string): void {
   if (!words || text === said) return;
@@ -331,12 +335,10 @@ function cut(): void {
   } else run.stagger();
 }
 
-const held = (...keys: string[]): number => (keys.some((key) => input.keyboard.isDown(key)) ? 1 : 0);
 /** A dash goes the way one is walking, or straight ahead. */
 function rush(): void {
   camera.getWorldDirection(look).setY(0).normalize();
-  const ahead = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown');
-  const aside = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft');
+  const { ahead, aside } = steering();
   const still = ahead === 0 && aside === 0;
   if (rider.rides) {
     // On a rail there is only one way to go: faster.
@@ -361,8 +363,7 @@ const filled = bar?.firstElementChild as HTMLElement | null;
 /** Flying: the keys carry one along, the view leans that way, and the feathers behind are stirred up. */
 function soar(dt: number): void {
   const { speed, turn, lean, wake, seconds } = level.fly;
-  const ahead = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown');
-  const aside = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft');
+  const { ahead, aside } = steering();
   camera.getWorldDirection(look).setY(0).normalize();
   const long = Math.max(1, Math.hypot(ahead, aside));
   const { flies } = flying;
@@ -412,8 +413,7 @@ function reachRail(): void {
   if (off < 0.02) return;
   if (!leaping) {
     camera.getWorldDirection(look).setY(0).normalize();
-    const ahead = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown');
-    const aside = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft');
+    const { ahead, aside } = steering();
     if (((look.x * ahead - look.z * aside) * toX + (look.z * ahead + look.x * aside) * toZ) / off < -0.5) return;
   }
   const fast = Math.min(9, off / 0.16);
@@ -429,7 +429,8 @@ function ride(dt: number): void {
     bend = ease(bend, 0, dt, 5);
     if (jumper.floats) {
       // Without weight one drifts back to the middle, unless one walks out.
-      const still = held('KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight') === 0;
+      const { ahead, aside } = steering();
+      const still = ahead === 0 && aside === 0;
       guide.set((jumper.floats.x - walker.x) * (still ? 1.1 : 0), 0, (jumper.floats.z - walker.z) * (still ? 1.1 : 0));
       return;
     }
@@ -708,7 +709,11 @@ export function updateLevel(dt: number): void {
   heard.wind += level.fly.wind * soars;
   howl.setVolume(level.sound.howl * (over ? 0 : grown) * (0.15 + 0.85 * felt));
 
-  const { words: tell } = level;
+  const tell = touch.on ? wordsOnTouch : level.words;
+  if (strikeButton) {
+    const text = level.strikeButton[katana.taken ? 'slash' : nearSword ? 'take' : 'punch'];
+    if (strikeButton.textContent !== text) strikeButton.textContent = text;
+  }
   if (over) say(punch.busy || katana.busy ? '' : tell.after);
   else if (nearSword) say(tell.take);
   else if (grown < 0.8 && !rider.rides && jumper.stands && rider.find(walker.x, walker.z, jumper.feet + 0.3, jumper.feet + level.rails.highest, level.rails.reach)) say(tell.rail);

@@ -146,14 +146,27 @@ function fitShadows(camera: PerspectiveCamera): void {
 /* ---------- input ---------- */
 const down = new Set<string>(), pressed = new Set<string>(), buttons = new Set<number>();
 const pointer = { movementX: 0, movementY: 0, wheelDeltaY: 0, isDown: (b: number) => buttons.has(b) };
-export const input = { keyboard: { isDown: (k: string) => down.has(k), justPressed: (k: string) => pressed.has(k) }, pointer };
+/** Not in Clay: a stick on the screen. `x` to the right and `y` ahead, together at most 1 long. */
+const stick = { x: 0, y: 0, runs: false };
+export const input = {
+  keyboard: {
+    isDown: (k: string) => down.has(k), justPressed: (k: string) => pressed.has(k),
+    /** Not in Clay: a button on the screen that stands for a key goes down or up. */
+    hold(k: string, on: boolean) { if (on) { down.add(k); pressed.add(k); } else down.delete(k); },
+  },
+  pointer, stick,
+};
 addEventListener("keydown", (e) => { if (!e.repeat) { down.add(e.code); pressed.add(e.code); } if (/^(Space|Arrow|Page)/.test(e.code)) e.preventDefault(); wakeSound(); });
 addEventListener("keyup", (e) => down.delete(e.code));
-addEventListener("blur", () => { down.clear(); buttons.clear(); });
+addEventListener("blur", () => { down.clear(); buttons.clear(); looking = null; });
+// For a finger only lifting it counts as a tap that may start the sound, wherever on the page it was.
+addEventListener("pointerup", wakeSound);
 const last = { x: 0, y: 0 };
-gl.domElement.addEventListener("pointerdown", (e) => { buttons.add(e.button); last.x = e.clientX; last.y = e.clientY; gl.domElement.setPointerCapture(e.pointerId); wakeSound(); });
-gl.domElement.addEventListener("pointermove", (e) => { pointer.movementX += e.clientX - last.x; pointer.movementY += e.clientY - last.y; last.x = e.clientX; last.y = e.clientY; });
-for (const end of ["pointerup", "pointercancel"] as const) gl.domElement.addEventListener(end, () => buttons.clear());
+/** The finger or mouse that looks round. A second finger must not make the view jump. */
+let looking: number | null = null;
+gl.domElement.addEventListener("pointerdown", (e) => { gl.domElement.setPointerCapture(e.pointerId); wakeSound(); if (looking !== null && looking !== e.pointerId) return; looking = e.pointerId; buttons.add(e.button); last.x = e.clientX; last.y = e.clientY; });
+gl.domElement.addEventListener("pointermove", (e) => { if (looking !== null && looking !== e.pointerId) return; pointer.movementX += e.clientX - last.x; pointer.movementY += e.clientY - last.y; last.x = e.clientX; last.y = e.clientY; });
+for (const end of ["pointerup", "pointercancel"] as const) gl.domElement.addEventListener(end, (e) => { if (looking === e.pointerId) { looking = null; buttons.clear(); } });
 gl.domElement.addEventListener("wheel", (e) => { pointer.wheelDeltaY += e.deltaY; e.preventDefault(); }, { passive: false });
 gl.domElement.addEventListener("contextmenu", (e) => e.preventDefault());
 

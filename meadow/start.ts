@@ -1,5 +1,6 @@
 import { assets, preload, run } from 'clay';
 import feathers from './world/data/feathers.json';
+import './world/touch';
 
 const note = document.getElementById('note');
 

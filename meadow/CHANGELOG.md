@@ -4,6 +4,9 @@
 
 ### Added
 
+- Controls for phones and tablets: a stick to walk and run, buttons to rise and sink, and in the feather level to jump, dash, fly, punch and slash. A drag looks around at the same time.
+- A menu on touch screens that holds the scenes, time, weather, sound and the rest, so that they no longer cover the picture.
+- A GitHub workflow that builds the meadow and puts it on GitHub Pages whenever a push to `main` changes it. Pages must be switched on once in the repository's settings.
 - Smoke rises from the cottage's chimney and the windmill's sails turn in the feather level. Set both under `props` in `world/data/feathers.json`.
 - A stone cottage, a windmill, two plane trees, three cypresses and a stone pine in the feather level. Move them or add more under `props` in `world/data/feathers.json`.
 - A library of 144 `.glb` models for later use, from the film Magic Girl: cars, a train, ships, a farm, city props, trees, wild flowers and animals. Their licence is not settled; see `library/magic-girl/README.md`.
@@ -46,4 +49,9 @@
 
 ### Changed
 
+- On a phone held upright one sees more of the meadow from left to right.
 - The meadow is now a project of its own, with its own packages. Run `npm install` once in its folder, then `npm run dev`.
+
+### Fixed
+
+- A second finger on the screen no longer makes the view jump.
