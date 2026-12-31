@@ -22,6 +22,14 @@ Open the address it prints, usually http://localhost:5174. Ctrl+C stops it.
 
 `npm run build` writes the finished page to `dist`, about 29 MB. It needs a web server, such as `npm run preview`; it does not open straight from disk. `npm run typecheck` checks the types; it still reports some known errors, which do not keep the game from building.
 
+## Put it online
+
+`.github/workflows/meadow.yml`, in the repository's main folder, builds the meadow and puts it on GitHub Pages at https://nikunj3011.github.io/UE5-Artworks/ whenever a push to `main` changes something in `meadow`. It can also be started by hand on GitHub under Actions > Deploy meadow > Run workflow. Once, before the first time: on GitHub, set Settings > Pages > Source to "GitHub Actions".
+
+Both the page and the repository are public. The licence of the Magic Girl models is not settled yet; see `library/magic-girl/README.md`.
+
+## Keys
+
 | Key | |
 | --- | --- |
 | W A S D or arrows | Walk |
@@ -41,7 +49,25 @@ Open the address it prints, usually http://localhost:5174. Ctrl+C stops it.
 | X | Save the layout of this scene as a file |
 | I | The effects the meadow has, and the to-do list |
 
-There are buttons for the last five as well, and lists for the time and the weather. The page opens with a random scene and puts its number in the address, as in `?scene=404`. The same number always gives the same layout, so copy the address to keep or share a scene. `?scene=0` is the original: nothing stands in it that its author did not put there, and it opens by day under its own clear sky.
+There are buttons for the last five as well, and lists for the time and the weather.
+
+## On a phone or tablet
+
+| | |
+| --- | --- |
+| Stick, lower left | Walk; push it to its edge to run |
+| Drag anywhere else | Look around, also while walking |
+| Higher, Lower | Hold to rise or sink. Not in the feather level |
+| Jump | In the feather level: jump, leap onto a rail or off it |
+| Dash | In the feather level: dash. Held in the air: fly |
+| Punch | In the feather level: punch. It turns into Take before the katana and Slash with it. A tap on the meadow does the same |
+| Menu, upper left | Everything else: scenes, the level, time, weather, sound, the reveal or the level again |
+
+A laptop with a touch screen shows them from the first touch on. They are in `world/touch.ts` and `index.html`, and the words that name them in the level under `wordsOnTouch` and `strikeButton` in `world/data/feathers.json`.
+
+## Scenes
+
+The page opens with a random scene and puts its number in the address, as in `?scene=404`. The same number always gives the same layout, so copy the address to keep or share a scene. `?scene=0` is the original: nothing stands in it that its author did not put there, and it opens by day under its own clear sky.
 
 ## The black feathers
 
@@ -71,7 +97,7 @@ Two railings float through the level, 43 and 40 metres long. Press Space anywher
 
 E dashes about 6 metres the way you are walking, or straight ahead. In the air it holds you up for that moment, and there are two before you have to land. Falling does no harm. The stones are listed under `jump` in `world/data/feathers.json`; give one a `bounce` in metres to make it throw, or a `float` to make one hang above it.
 
-There are up to 65,536 feathers, moved by the graphics card, and 16,384 on touch screens, where one cannot walk to the tornado. The view shakes with every punch and slash, and the katana vibrates when it is picked up. Whenever the tornado is hit, time slows for a moment, the camera zooms in, tilts and blurs, and the picture turns dark with a white burst of rings and beams. The blow that removes it plays in slow motion for 2.6 seconds, with that burst growing through it. Touch screens leave out the burst, the glow and the blur. If a computer is set to reduce motion, the camera keeps still and the burst is fainter. Whoever keeps running against the tornado can slide round its side and past it.
+There are up to 65,536 feathers, moved by the graphics card, and 16,384 on touch screens. The view shakes with every punch and slash, and the katana vibrates when it is picked up. Whenever the tornado is hit, time slows for a moment, the camera zooms in, tilts and blurs, and the picture turns dark with a white burst of rings and beams. The blow that removes it plays in slow motion for 2.6 seconds, with that burst growing through it. Touch screens leave out the burst, the glow and the blur. If a computer is set to reduce motion, the camera keeps still and the burst is fainter. Whoever keeps running against the tornado can slide round its side and past it.
 
 `world/data/feathers.json` holds everything: how long each part lasts, how many feathers there are, their size, their shades and how many there are of each, the wind, the tornado, the punch, the katana and how many slashes it takes, the slow motion, the shaking, the lens, the burst of light and its colours, the weather of the level and the words on the screen. `world/logic/types.ts` explains it.
 
@@ -159,6 +185,7 @@ Keep to this when adding an effect: its numbers in `data`, what it does in `logi
 | `game/src/field/pond.ts` | Finds the place for the pond and shapes the ground for it |
 | `clay/index.ts` | The stand-in for Clay: files, input, sound, shaders, shadows and the frame loop |
 | `clay/modeling.ts` | The few shapes the gray arena is made of |
+| `world/touch.ts` | The stick, the buttons and the menu on touch screens |
 | `start.ts` | Loads everything, builds the arena and starts |
 | `package.json` | The packages and commands. The versions are fixed, because `clay` and `vite.config.ts` change parts of three.js's shaders and the meadow's |
 | `vite.config.ts` | Points `clay` at the stand-in, adjusts two shaders for browsers without reversed depth, and keeps `world/logic` portable |
@@ -169,7 +196,7 @@ Keep to this when adding an effect: its numbers in `data`, what it does in `logi
 - The small size labels on the arena's blocks are missing.
 - Shadows reach about 65 metres ahead of the visitor. Clay also draws them farther off.
 - Browsers keep the sound off until the first key or tap.
-- Touch screens get the author's lighter version, without bloom. One can look around there, but not walk.
+- Touch screens get the author's lighter version, without bloom, and a stick and buttons to walk with. In a tall, narrow window the view opens up, so that one sees at least 42 degrees from left to right.
 - On an RTX 3070 laptop it takes about 6 milliseconds to draw a picture at 1280 × 720 and about 9 at 1920 × 1080, which leaves room at 60 frames a second. In a window behind others the browser may draw far fewer. For slower computers, set `settings.rich` to `false` in `start.ts`.
 
 ## Licence

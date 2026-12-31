@@ -6,7 +6,7 @@ import { START } from "./graybox/layout";
 
 /**
  * The visitor's eyes. Until the first key or drag the view sways slowly where the reveal is seen best; after that:
- * WASD or arrows walk, Shift runs, a drag looks round, the wheel or Q and E go up and down.
+ * WASD or arrows walk, Shift runs, a drag looks round, the wheel or Q and E go up and down. On touch screens a stick walks and runs.
  */
 const EYE = 1.62, LOWEST = 0.35, HIGHEST = 9;
 /** How far from the middle one can walk, and how thick the visitor is. */
@@ -15,6 +15,8 @@ const REACH = 44, WIDE = 0.35;
 const FIRST = { x: START.x + 0.4, z: START.z + 10.6, high: 3.9, yaw: 0.06, pitch: -0.045 };
 
 const FOV = 50;
+/** How much one sees from left to right at least, in degrees. On a phone held upright it would be a slit otherwise. */
+const NARROWEST = 42;
 export const camera = new PerspectiveCamera(FOV, 1, 0.1, 480);
 scene.add(camera);
 renderer.camera = camera;
@@ -55,6 +57,14 @@ export function toFirstView(): void {
     clock = 0;
 }
 function held(a: KeyboardCode, b: KeyboardCode): number { return input.keyboard.isDown(a) || input.keyboard.isDown(b) ? 1 : 0; }
+/** Which way the visitor wants to go, by the keys or the stick: ahead and to the right, each from -1 to 1. */
+export function steering(): { ahead: number; aside: number } {
+    const { x, y } = input.stick;
+    return {
+        ahead: MathUtils.clamp(held("KeyW", "ArrowUp") - held("KeyS", "ArrowDown") + y, -1, 1),
+        aside: MathUtils.clamp(held("KeyD", "ArrowRight") - held("KeyA", "ArrowLeft") + x, -1, 1),
+    };
+}
 
 /** Step out of trunks and boulders. */
 function keepOut(x: number, z: number, r: number): void {
@@ -66,7 +76,7 @@ export function updateView(dt: number): void {
     const real = Math.min(0.05, Math.max(dt, 0.0001));
     clock += real;
     if (input.pointer.isDown(0) || input.pointer.isDown(2)) {
-        const k = 2.2 / Math.max(300, window.innerHeight);
+        const k = 2.2 / Math.max(300, Math.min(window.innerWidth, window.innerHeight));
         turn.yawGoal -= input.pointer.movementX * k;
         turn.pitchGoal = MathUtils.clamp(turn.pitchGoal - input.pointer.movementY * k, -1.2, 1.2);
         idle = idle && Math.abs(input.pointer.movementX) + Math.abs(input.pointer.movementY) === 0;
@@ -75,10 +85,10 @@ export function updateView(dt: number): void {
     turn.yaw = MathUtils.damp(turn.yaw, turn.yawGoal, 14, real);
     turn.pitch = MathUtils.damp(turn.pitch, turn.pitchGoal, 14, real);
 
-    const ahead = held("KeyW", "ArrowUp") - held("KeyS", "ArrowDown"), aside = held("KeyD", "ArrowRight") - held("KeyA", "ArrowLeft"), up = held("KeyE", "PageUp") - held("KeyQ", "PageDown");
+    const { ahead, aside } = steering(), up = held("KeyE", "PageUp") - held("KeyQ", "PageDown");
     way.set(-Math.sin(turn.yaw) * ahead + Math.cos(turn.yaw) * aside, 0, -Math.cos(turn.yaw) * ahead - Math.sin(turn.yaw) * aside);
     if (way.lengthSq() > 1) { way.normalize(); }
-    way.multiplyScalar(held("ShiftLeft", "ShiftRight") > 0 ? 7.5 : 3.0);
+    way.multiplyScalar(held("ShiftLeft", "ShiftRight") > 0 || input.stick.runs ? 7.5 : 3.0);
     speed.x = MathUtils.damp(speed.x, way.x, 8, real);
     speed.z = MathUtils.damp(speed.z, way.z, 8, real);
     at.addScaledVector(speed, real).addScaledVector(swept.push, real);
@@ -109,7 +119,7 @@ export function updateView(dt: number): void {
         yaw += s * 0.05;
     }
     camera.rotation.set(turn.pitch + swept.jolt.x, yaw + swept.jolt.y, swept.jolt.z, "YXZ");
-    camera.fov = FOV * swept.wide;
     camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    camera.fov = Math.max(FOV, 2 * MathUtils.RAD2DEG * Math.atan(Math.tan(NARROWEST / 2 * MathUtils.DEG2RAD) / camera.aspect)) * swept.wide;
     camera.updateProjectionMatrix();
 }

@@ -392,4 +392,8 @@ export interface FeatherLevel {
   sound: { punch: number; burst: number; howl: number; take: number; slash: number; rail: number; pop: number; power: number };
   /** `{left}` in `slash` stands for how many slashes are still to come. */
   words: { jump: string; rail: string; power: string; score: string; find: string; take: string; go: string; slash: string; punch: string; after: string };
+  /** What is said instead on touch screens, which have buttons and no keys. */
+  wordsOnTouch: Partial<FeatherLevel['words']>;
+  /** What the button for the hand is called there: with the empty hand, before the katana and with it. */
+  strikeButton: { punch: string; take: string; slash: string };
 }
