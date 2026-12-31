@@ -35,9 +35,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           sparse-checkout: meadow
-      # The pictures and sounds are in Git LFS. Fetches the page's own, not the gigabytes of the other projects.
+      # The pictures and sounds are in Git LFS. Checking them out again fetches just these.
+      # Not "git lfs pull": it looks through every file of the repository and downloads them one by one.
       - name: Get pictures and sounds
-        run: git lfs pull --include "meadow/public/**"
+        run: |
+          git lfs install --local
+          rm -rf public
+          git checkout -- public
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
