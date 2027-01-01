@@ -14,8 +14,6 @@ const { keyboard, stick } = input;
 const ring = document.getElementById('stick') as HTMLElement;
 const knob = ring.firstElementChild as HTMLElement;
 const pads = document.getElementById('pads') as HTMLElement;
-const menu = document.getElementById('menu') as HTMLButtonElement;
-const bar = document.getElementById('bar') as HTMLElement;
 
 /* the stick */
 let thumb: number | null = null;
@@ -68,31 +66,13 @@ for (const part of [ring, pads]) {
   part.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });
   part.addEventListener('contextmenu', (event) => event.preventDefault());
 }
-// Whoever leaves the page has let go of everything.
-function rest(): void {
+/** Whoever leaves the page or opens the menu has let go of everything. */
+export function rest(): void {
   letGo();
   for (const button of [...holds.keys()]) release(button);
 }
 addEventListener('blur', rest);
 document.addEventListener('visibilitychange', () => document.hidden && rest());
-
-/* the menu: on touch screens the bar opens and closes */
-function open(on: boolean): void {
-  bar.classList.toggle('open', on);
-  menu.setAttribute('aria-expanded', String(on));
-}
-menu.addEventListener('click', () => open(!bar.classList.contains('open')));
-bar.addEventListener('click', (event) => {
-  const button = (event.target as HTMLElement).closest('button');
-  if (!button) return;
-  const { key } = button.dataset;
-  if (key) {
-    keyboard.hold(key, true);
-    keyboard.hold(key, false);
-  }
-  if (touch.on) open(false);
-});
-addEventListener('pointerdown', (event) => event.target instanceof HTMLCanvasElement && open(false));
 
 function show(): void {
   touch.on = true;

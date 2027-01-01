@@ -1,8 +1,11 @@
 import { AudioListener, MathUtils, PerspectiveCamera, Vector3 } from "three";
-import { KeyboardCode, input, renderer, scene } from "clay";
+import { input, renderer, scene } from "clay";
 import { landHeight } from "./field/land";
 import { ROCKS, SOLIDS, TREES, trunkRadius } from "./field/plan";
 import { START } from "./graybox/layout";
+import { held, steering } from "./steering";
+
+export { steering };
 
 /**
  * The visitor's eyes. Until the first key or drag the view sways slowly where the reveal is seen best; after that:
@@ -56,16 +59,6 @@ export function toFirstView(): void {
     walked = false;
     clock = 0;
 }
-function held(a: KeyboardCode, b: KeyboardCode): number { return input.keyboard.isDown(a) || input.keyboard.isDown(b) ? 1 : 0; }
-/** Which way the visitor wants to go, by the keys or the stick: ahead and to the right, each from -1 to 1. */
-export function steering(): { ahead: number; aside: number } {
-    const { x, y } = input.stick;
-    return {
-        ahead: MathUtils.clamp(held("KeyW", "ArrowUp") - held("KeyS", "ArrowDown") + y, -1, 1),
-        aside: MathUtils.clamp(held("KeyD", "ArrowRight") - held("KeyA", "ArrowLeft") + x, -1, 1),
-    };
-}
-
 /** Step out of trunks and boulders. */
 function keepOut(x: number, z: number, r: number): void {
     const dx = at.x - x, dz = at.z - z, d = Math.hypot(dx, dz);
