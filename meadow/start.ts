@@ -1,5 +1,7 @@
 import { assets, preload, run } from 'clay';
 import feathers from './world/data/feathers.json';
+import sky from './world/data/sky.json';
+import './world/menu';
 import './world/touch';
 
 const note = document.getElementById('note');
@@ -23,8 +25,10 @@ function openLevel(name: string): void {
 }
 const anyScene = () => 1 + Math.floor(Math.random() * 999999);
 
+const inSky = new URLSearchParams(location.search).get('level') === 'sky';
 const inLevel = new URLSearchParams(location.search).get('level') === 'feathers';
-if (inLevel) {
+if (inSky) document.body.classList.add('level', 'sky');
+else if (inLevel) {
   // The files of the meadow read the number of the scene from here.
   const address = new URL(location.href);
   address.searchParams.set('scene', String(feathers.scene));
@@ -40,11 +44,13 @@ if (inLevel) {
 document.getElementById('new-scene')?.addEventListener('click', () => openScene(anyScene()));
 document.getElementById('original')?.addEventListener('click', () => openScene(0));
 document.getElementById('open-feathers')?.addEventListener('click', () => openLevel('feathers'));
+document.getElementById('open-sky')?.addEventListener('click', () => openLevel('sky'));
 addEventListener('keydown', (event) => {
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.code === 'KeyN') openScene(anyScene());
   if (event.code === 'KeyO') openScene(0);
   if (event.code === 'KeyL') openLevel('feathers');
+  if (event.code === 'KeyK') openLevel('sky');
 });
 
 /** The page in public/effects: which effects the meadow has, and what is still to do. It is only loaded once somebody opens it. */
@@ -94,7 +100,30 @@ function offer(name: string, key: string, kinds: { kind: string; name: string }[
   });
 }
 
+/** The level in the sky brings a world of its own, so nothing of the meadow is built for it. */
+async function startSky(): Promise<void> {
+  if (note) note.textContent = 'The cat is waking up…';
+  const name = document.getElementById('name');
+  if (name) name.textContent = sky.name;
+  await preload([
+    'assets/audio/wind.wav', 'assets/textures/field/rock.png', 'assets/textures/field/clouds.png',
+    ...['pop', 'power', 'piano-low', 'piano-mid'].map((sound) => `feathers/${sound}.wav`),
+  ]);
+  const { drawSky, restartSky, updateSky } = await import('./world/sky');
+  document.getElementById('restart')?.addEventListener('click', restartSky);
+  run({ update: updateSky, lateUpdate: drawSky });
+  note?.remove();
+}
+
 try {
+  if (inSky) await startSky();
+  else await startMeadow();
+} catch (error) {
+  console.error(error);
+  if (note) note.textContent = 'The meadow could not start. It needs a browser with WebGL 2.';
+}
+
+async function startMeadow(): Promise<void> {
   // Clay loads a game's files and bakes its models before the game starts. Here that is done by hand.
   await preload([
     ...['rocks', 'scree'].map((name) => `assets/models/${name}.glb`),
@@ -155,7 +184,4 @@ try {
     });
     note?.remove();
   }
-} catch (error) {
-  console.error(error);
-  if (note) note.textContent = 'The meadow could not start. It needs a browser with WebGL 2.';
 }

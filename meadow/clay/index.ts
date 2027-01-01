@@ -171,12 +171,13 @@ gl.domElement.addEventListener("wheel", (e) => { pointer.wheelDeltaY += e.deltaY
 gl.domElement.addEventListener("contextmenu", (e) => e.preventDefault());
 
 /* ---------- sound ---------- */
-let muted = false;
+let muted = false, paused = false;
 /** Browsers stay silent until the first key or tap. */
-function wakeSound(): void { if (!muted) void ThreeAudioContext.getContext().resume(); }
+function wakeSound(): void { if (!muted && !paused) void ThreeAudioContext.getContext().resume(); }
+function turnSound(): void { const c = ThreeAudioContext.getContext(); void (muted || paused ? c.suspend() : c.resume()); }
 export const audio = {
   get muted() { return muted; },
-  set muted(v: boolean) { muted = v; const c = ThreeAudioContext.getContext(); void (v ? c.suspend() : c.resume()); },
+  set muted(v: boolean) { muted = v; turnSound(); },
   /** `rate`: how fast it is played, and with that how high it sounds. */
   playOneShot(buffer: AudioBuffer, volume: number, rate = 1) {
     const c = ThreeAudioContext.getContext();
@@ -188,16 +189,27 @@ export const audio = {
 };
 
 /* ---------- frame loop ---------- */
+/** Not in Clay: while it is on, the game stands still and is silent. */
+export const pause = {
+  get on() { return paused; },
+  set on(v: boolean) { paused = v; turnSound(); },
+};
 type Game = { update?(dt: number): void; lateUpdate?(dt: number): void };
 export function run(game: Game): void {
-  const resize = () => gl.setSize(innerWidth, innerHeight);
+  // The picture is lost with a new size, and must be drawn again even if the game stands still.
+  let lost = true;
+  const resize = () => { gl.setSize(innerWidth, innerHeight); lost = true; };
   resize(); addEventListener("resize", resize);
+  document.addEventListener("visibilitychange", () => { lost = true; });
   let before = performance.now();
   gl.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(8 / 60, (now - before) / 1000);
     before = now; drew = false;
-    game.update?.(dt);
-    game.lateUpdate?.(dt);
+    if (paused) { pressed.clear(); pointer.movementX = pointer.movementY = pointer.wheelDeltaY = 0; }
+    if (paused && !lost) return;
+    lost = false;
+    if (!paused) game.update?.(dt);
+    game.lateUpdate?.(paused ? 0 : dt);
     // A game that does not draw for itself is drawn by the engine.
     if (!drew) renderer.render(scene, renderer.camera);
     pressed.clear(); pointer.movementX = pointer.movementY = pointer.wheelDeltaY = 0;

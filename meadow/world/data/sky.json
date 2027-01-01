@@ -1,0 +1,42 @@
+{
+  "name": "The giant cat",
+  "visitor": "meera.glb",
+  "map": { "radius": 300, "edge": 560, "ceiling": 560 },
+  "cat": { "size": 260, "breath": 0.012, "breathSeconds": 7 },
+  "start": { "at": [-30, 430, 300], "pitch": -0.62, "distance": 9 },
+  "fall": { "speed": 6, "steer": 10, "run": 17, "gravity": 14, "jump": 11, "walk": 5, "walkRun": 11, "swim": 5 },
+  "jellyfish": { "speed": 22, "run": 44, "rise": 16, "bob": 0.45, "bobSeconds": 3.4, "wild": 26 },
+  "bounce": { "up": 17, "perMetre": 0.7, "more": 0.14, "most": 4 },
+  "hero": { "speed": 34, "run": 85, "grip": 2.6 },
+  "buildings": {
+    "count": 110, "fewer": 44, "reach": 430, "speed": [2.3, 5.2], "top": 720, "widest": 92,
+    "sizes": [
+      { "share": 0.42, "from": 0.3, "to": 0.8 },
+      { "share": 0.33, "from": 0.8, "to": 1.7 },
+      { "share": 0.17, "from": 1.8, "to": 3.2 },
+      { "share": 0.08, "from": 3.8, "to": 6.5 }
+    ]
+  },
+  "fish": { "count": 16, "fewer": 10, "length": [16, 62], "school": 320, "schoolFewer": 160 },
+  "sea": { "rocks": 30, "lilies": 620, "raft": [-120, 275] },
+  "clouds": { "low": 48, "high": 12, "far": 16 },
+  "bubbles": { "count": 320, "fewer": 140 },
+  "butterflies": { "near": 260, "all": 1100, "fewer": 600 },
+  "grass": { "count": 30000, "fewer": 9000, "reach": 34, "stones": 1100, "trees": 260 },
+  "birds": 70,
+  "sound": { "wind": 0.07, "purr": 0.16, "piano": 0.3, "splash": 0.6, "jellyfish": 0.5 },
+  "words": {
+    "fall": "You are falling slowly. W A S D steers, F calls a jellyfish, T flies like a hero",
+    "jellyfish": "Space or E goes up, Q goes down, Shift goes faster, F jumps off",
+    "cat": "You are standing on the cat. Space jumps, F calls a jellyfish, T flies",
+    "hero": "W flies where you look, Shift goes much faster, T stops",
+    "sea": "F calls a jellyfish, T flies out of the sea"
+  },
+  "wordsOnTouch": {
+    "fall": "You are falling slowly. The stick steers, Jelly calls a jellyfish, Fly is a hero's way",
+    "jellyfish": "Hold Up or Down, and push the stick to its edge to go faster",
+    "cat": "You are standing on the cat. Up jumps, Jelly calls a jellyfish",
+    "hero": "Push the stick to fly where you look, to its edge to go much faster",
+    "sea": "Jelly calls a jellyfish to lift you out of the sea"
+  }
+}

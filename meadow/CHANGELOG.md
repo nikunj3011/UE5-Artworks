@@ -4,6 +4,15 @@
 
 ### Added
 
+- A new level, The giant cat: press K or the button. You fall slowly from the sky toward a giant cat curled up in a painted sea, past clouds, great fish, bubbles and birds.
+- A glowing blue and purple jellyfish in that level: press F to sit on top of it and fly up, down and around the whole map. Small fish hover round it.
+- The wild jellyfish in that level are trampolines: come down on top of one and it flashes and throws you up, higher with every bounce in a row.
+- Superhero flight in that level: press T and fly wherever you look, in a red cape, with Shift for a great burst of speed.
+- The cat's eyes follow you, glance about and blink. It has eyebrows and whiskers.
+- About 110 houses that fall slowly from the sky in that level, each one different: from tiny huts to castles, towns and giants 180 metres wide. You can land on their roofs. One that touches the sea or the cat turns into a cloud, and a new one sets out at the top.
+- Grass, flowers, stones, trees and glowing butterflies on the cat's back, which rises and falls as it breathes. You can hear it purr.
+- The cat level's numbers and words can be changed in `world/data/sky.json`.
+- A menu on Escape, or the Menu button, that pauses the game and its sounds. It turns the sound off and on and holds everything the bar does. On phones and tablets the menu pauses the game as well.
 - Controls for phones and tablets: a stick to walk and run, buttons to rise and sink, and in the feather level to jump, dash, fly, punch and slash. A drag looks around at the same time.
 - A menu on touch screens that holds the scenes, time, weather, sound and the rest, so that they no longer cover the picture.
 - A GitHub workflow that builds the meadow and puts it on GitHub Pages whenever a push to `main` changes it. Pages must be switched on once in the repository's settings.

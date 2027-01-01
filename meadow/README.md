@@ -40,16 +40,18 @@ Both the page and the repository are public. The licence of the Magic Girl model
 | E | In the feather level: dash, on the ground or twice in the air. Held in the air: fly |
 | R | In the feather level: start again |
 | Click, or F | In the feather level: punch, pick up the katana, or slash with it |
-| M | Sound off and on |
+| Esc | The menu, which pauses the game. Esc again, Continue or a click beside it carries on |
+| M | Sound off and on, also in the menu |
 | T | The next time of day |
 | C | The next kind of weather |
 | N | A new random scene |
 | O | The original meadow |
 | L | The black feathers, a level |
+| K | The giant cat, a level |
 | X | Save the layout of this scene as a file |
 | I | The effects the meadow has, and the to-do list |
 
-There are buttons for the last five as well, and lists for the time and the weather.
+There are buttons for the last six and the menu as well, and lists for the time and the weather.
 
 ## On a phone or tablet
 
@@ -61,7 +63,7 @@ There are buttons for the last five as well, and lists for the time and the weat
 | Jump | In the feather level: jump, leap onto a rail or off it |
 | Dash | In the feather level: dash. Held in the air: fly |
 | Punch | In the feather level: punch. It turns into Take before the katana and Slash with it. A tap on the meadow does the same |
-| Menu, upper left | Everything else: scenes, the level, time, weather, sound, the reveal or the level again |
+| Menu, upper left | Pauses the game and holds everything else: scenes, the level, time, weather, sound, the reveal or the level again |
 
 A laptop with a touch screen shows them from the first touch on. They are in `world/touch.ts` and `index.html`, and the words that name them in the level under `wordsOnTouch` and `strikeButton` in `world/data/feathers.json`.
 
@@ -100,6 +102,27 @@ E dashes about 6 metres the way you are walking, or straight ahead. In the air i
 There are up to 65,536 feathers, moved by the graphics card, and 16,384 on touch screens. The view shakes with every punch and slash, and the katana vibrates when it is picked up. Whenever the tornado is hit, time slows for a moment, the camera zooms in, tilts and blurs, and the picture turns dark with a white burst of rings and beams. The blow that removes it plays in slow motion for 2.6 seconds, with that burst growing through it. Touch screens leave out the burst, the glow and the blur. If a computer is set to reduce motion, the camera keeps still and the burst is fainter. Whoever keeps running against the tornado can slide round its side and past it.
 
 `world/data/feathers.json` holds everything: how long each part lasts, how many feathers there are, their size, their shades and how many there are of each, the wind, the tornado, the punch, the katana and how many slashes it takes, the slow motion, the shaking, the lens, the burst of light and its colours, the weather of the level and the words on the screen. `world/logic/types.ts` explains it.
+
+## The giant cat
+
+Another level, at `?level=sky`, by the button or K. One sees the visitor from behind here.
+
+One falls slowly from high in the sky toward a giant cat that lies curled up in the sea and covers about 60% of the map. Its eyes follow the visitor, glance about and blink. Houses fall alongside, more slowly, and each is built anew from a number: no two visits have the same ones. There are about 110 at a time, from tiny huts to castles, towns and towers up to 180 metres wide; `buildings` in `world/data/sky.json` sets how many there are and how the sizes are shared out. One can land on their roofs and ride down. One that touches the sea or the cat turns into a cloud that drifts off, and at that moment a new one sets out at the top. Whoever comes down on top of a wild jellyfish is thrown up again, higher with each one in a row, and it lights up; `bounce` in the same file sets how high. Great fish, each with its own build and pattern, swim through the air.
+
+| Key | |
+| --- | --- |
+| W A S D or arrows | Steer, walk or swim |
+| Shift | Faster |
+| F | Call the jellyfish and sit on it, or jump off |
+| T | Fly like a superhero, or stop: W goes where you look, up and down too, and Shift goes much faster |
+| Space or E | With the jellyfish: up. Space jumps when one stands or swims |
+| Q | With the jellyfish: down |
+| Drag, wheel | Look around; nearer and farther |
+| R | Start again in the sky |
+
+On touch screens the buttons Up, Fly, Jelly and Down do the same. The cat's sides are too steep to climb out of the sea: call the jellyfish.
+
+`?level=sky&seed=7` always opens with the same houses, fish and rocks. `world/data/sky.json` holds how fast one falls and flies, how many houses, fish, clouds, bubbles and butterflies there are, the size of the cat and the words on the screen. Touch screens get fewer of everything and no glow. Nobody throws a true shadow there: soft round ones lie under the houses and the visitor.
 
 ## Day and night
 
@@ -179,13 +202,15 @@ Keep to this when adding an effect: its numbers in `data`, what it does in `logi
 | `public/weather` | The sounds of rain, thunder and crickets, made by `tools/make-weather-sounds.mjs` |
 | `public/feathers` | The sounds of the punch, the hit, the katana, the rails and the tornado, made by `tools/make-feather-sounds.mjs`, and of the piano, by `tools/make-piano-sounds.mjs` |
 | `tools/make-katana.mjs`, `tools/make-platform.mjs`, `tools/make-slime.mjs` | Model the katana, the floating stone and the slime and write their `.glb` files |
+| `world/sky.ts` | Runs the level of the giant cat. Its plain calculations are in `world/logic/sky`, where `cat.ts` gives the cat its shape and `buildings.ts` plans the houses, and what it draws is in `world/visuals/sky` |
 | `world/feathers.ts` | Runs the feather level. The feathers are drawn and moved in `world/visuals/feathers.ts` |
 | `tools/make-characters.mjs` | Models the deer, the rabbit, the two people and the visitor's hand, with skeletons and movements, and writes their `.glb` files |
 | `game/src/field/patches.ts` | The groups of coloured grass in the feather level |
 | `game/src/field/pond.ts` | Finds the place for the pond and shapes the ground for it |
 | `clay/index.ts` | The stand-in for Clay: files, input, sound, shaders, shadows and the frame loop |
 | `clay/modeling.ts` | The few shapes the gray arena is made of |
-| `world/touch.ts` | The stick, the buttons and the menu on touch screens |
+| `world/touch.ts` | The stick and the buttons on touch screens |
+| `world/menu.ts` | The menu on every screen, the pause and the sound switch |
 | `start.ts` | Loads everything, builds the arena and starts |
 | `package.json` | The packages and commands. The versions are fixed, because `clay` and `vite.config.ts` change parts of three.js's shaders and the meadow's |
 | `vite.config.ts` | Points `clay` at the stand-in, adjusts two shaders for browsers without reversed depth, and keeps `world/logic` portable |
