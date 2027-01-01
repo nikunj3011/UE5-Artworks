@@ -1,4 +1,4 @@
-import { AnimationMixer, DoubleSide, Euler, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, type AnimationAction, type AnimationClip, type Object3D, type SkinnedMesh, type Vector3 } from 'three';
+import { AnimationMixer, BufferAttribute, BufferGeometry, DoubleSide, Euler, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, type AnimationAction, type AnimationClip, type Object3D, type SkinnedMesh, type Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { damp } from '../../logic/sky/chance';
 import type { Visitor } from '../../logic/sky/visitor';
@@ -33,6 +33,29 @@ export class HeroView {
     head: 'varying vec3 vWorld;\nvarying vec2 vAt;\nvarying float vFold;',
     fragment: `vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld))); if (dot(n, cameraPosition - vWorld) < 0.0) n = -n; vec3 c = mix(${hex('#C81E3A')}, ${hex('#F2484A')}, smoothstep(-0.06, 0.08, vFold)); c = mix(c, ${hex('#FFC94D')}, smoothstep(0.955, 0.965, vAt.y)); gl_FragColor = vec4(misty(lit(c, n, 0.0, 1.0) + c * 0.15, vWorld), 1.0);`,
   }));
+  /** Wings of light for a dash. `uOpen`: how far they are spread, 0 to 1; `uBeat`: where they are in their beat. */
+  private readonly spread = { value: 0 };
+  private readonly beat = { value: 0 };
+  private readonly wings = new Mesh(feathers(), painting({
+    side: DoubleSide, uniforms: { uOpen: this.spread, uBeat: this.beat },
+    vertexHead: 'uniform float uOpen;\nuniform float uBeat;\nattribute vec4 aFeather;\nvarying vec3 vWorld;\nvarying vec3 vAt;\nvarying float vOut;',
+    // aFeather: the side, how far out along the arm, the row (0 long, 1 and 2 short ones over it) and a number of its own.
+    vertex: `float side = aFeather.x, s = aFeather.y, row = aFeather.z, t = position.y, x = position.x, open = smoothstep(0.0, 1.0, uOpen);
+  vAt = vec3(x, t, row); vOut = s;
+  vec2 arm = vec2(0.06 + 1.75 * s, 0.50 * sin(min(s * 1.5, 1.0) * 1.57) - 0.28 * s * s); arm.x *= mix(0.15, 1.0, open);
+  float turn = mix(0.12, mix(0.15, 1.42, pow(s, 1.25)), open) + (aFeather.w - 0.5) * 0.07; vec2 way = vec2(sin(turn), -cos(turn));
+  float size = mix(mix(0.75, 1.75, smoothstep(0.0, 0.8, s)), mix(0.42, 0.62, s) / (0.6 + 0.4 * row), step(0.5, row)) * mix(0.4, 1.0, open);
+  float broad = mix(0.17, 0.20, s) * pow(sin(3.1416 * pow(0.06 + 0.94 * t, 1.5)), 0.55);
+  vec2 flat2 = arm + way * t * size + vec2(-way.y, way.x) * (x * broad + 0.10 * t * t * size);
+  float beat = mix(0.75, 0.16 + 0.34 * sin(uBeat - flat2.x * 0.9), open), deep = 0.13 + 0.035 * row + 0.06 * s * (1.0 - t) + 0.02 * sin(uBeat * 2.0 + aFeather.w * 6.0) * t;
+  vec3 p = vec3(side * (flat2.x * cos(beat) + 0.05), flat2.y, -deep - flat2.x * sin(beat));
+  vWorld = (modelMatrix * vec4(p, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0);`,
+    head: 'uniform float uOpen;\nvarying vec3 vWorld;\nvarying vec3 vAt;\nvarying float vOut;',
+    fragment: `float edge = abs(vAt.x) * 2.0, quill = smoothstep(0.10, 0.03, edge), barbs = 0.5 + 0.5 * sin((vAt.y * 9.0 - edge * 2.2) * 6.0);
+  vec3 c = mix(${hex('#F4FBFF')}, ${hex('#6FB4FF')}, smoothstep(0.10, 0.65, vAt.y)); c = mix(c, ${hex('#8E6BFF')}, smoothstep(0.40, 0.95, vAt.y) * (0.65 + 0.3 * vOut));
+  c *= mix(0.80, 1.0, barbs * 0.5 + 0.5) * mix(0.72, 1.0, smoothstep(1.0, 0.72, edge)) * (1.0 + 0.10 * vAt.z); c += vec3(0.30, 0.34, 0.40) * quill;
+  c *= 1.0 + 0.75 * smoothstep(0.5, 1.0, vAt.y) + 0.25 * (1.0 - uOpen); gl_FragColor = vec4(c, 1.0);`,
+  }));
   private bank = 0;
   private worn = 0;
   private readonly tall: number;
@@ -54,8 +77,8 @@ export class HeroView {
     // The models are about 1.6 metres high as they come.
     this.tall = height / 1.6;
     model.scale.setScalar(this.tall);
-    this.lean.add(model, this.cape);
-    this.cape.frustumCulled = false; this.object.add(this.lean); this.object.name = 'Visitor';
+    this.lean.add(model, this.cape, this.wings);
+    this.cape.frustumCulled = this.wings.frustumCulled = false; this.object.add(this.lean); this.object.name = 'Visitor';
     this.mixer = new AnimationMixer(model);
     for (const clip of clips) this.actions[clip.name] = this.mixer.clipAction(clip);
     for (const name of ['Idle', 'Walk']) this.actions[name]?.play().setEffectiveWeight(name === 'Idle' ? 1 : 0);
@@ -75,7 +98,11 @@ export class HeroView {
     this.tilt.ahead = damp(this.tilt.ahead, state === 'soars' ? 0.9 * flies * Math.acos(Math.max(-1, Math.min(1, speed.y / (along || 1)))) : state === 'falls' ? 0.55 + 0.45 * k : state === 'hangs' ? 0.04 * Math.sin(time * 1.3) + 0.22 * k : state === 'swims' ? 0.2 + 0.5 * k : 0, 3, dt);
     this.tilt.aside = damp(this.tilt.aside, stands ? 0 : (state === 'falls' ? 0.10 : 0.03) * Math.sin(time * 0.9) - this.bank, 5, dt);
     const mid = hips; this.lean.rotation.set(this.tilt.ahead, 0, this.tilt.aside); this.lean.position.set(0, mid, 0); this.lean.children[0].position.y = -mid;
-    this.worn = damp(this.worn, state === 'soars' ? 1 : 0, 7, dt); this.blows.value = flies;
+    // The wings beat hard as they open and then glide. They take the place of the cape.
+    const dashes = visitor.dashes > 0;
+    this.spread.value = damp(this.spread.value, dashes ? 1 : 0, dashes ? 9 : 5, dt); this.beat.value += dt * (dashes ? 8 + 9 * Math.max(0, visitor.dashes - 2) : 8);
+    this.wings.visible = this.spread.value > 0.02; this.wings.position.set(0, 1.2 * this.tall - mid, 0); this.wings.scale.setScalar(this.tall * 1.25 * Math.min(1, this.spread.value * 3));
+    this.worn = damp(this.worn, state === 'soars' && !dashes ? 1 : 0, 7, dt); this.blows.value = flies;
     this.cape.visible = this.worn > 0.02; this.cape.position.set(0, 1.28 * this.tall - mid, 0); this.cape.scale.setScalar(this.tall * this.worn);
 
     for (const { bone, clip } of this.bones) bone.quaternion.copy(clip);
@@ -95,6 +122,18 @@ export class HeroView {
       bone.quaternion.slerp(this.q, this.posed);
     }
   }
+}
+/** The feathers of both wings, each a narrow strip that the shader lays in its place: one row of long ones and two of short ones over them. */
+function feathers(): BufferGeometry {
+  const at: number[] = [], own: number[] = [], index: number[] = [], STEPS = 10;
+  for (const side of [-1, 1]) for (const [row, many] of [[0, 19], [1, 17], [2, 15]]) for (let i = 0; i < many; i++) {
+    const number = (Math.sin(i * 12.9 + row * 78.2) * 43758.5) % 1;
+    for (let j = 0; j <= STEPS; j++) for (const x of [-0.5, 0, 0.5]) {
+      if (j < STEPS && x < 0.5) { const a = at.length / 3; index.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); }
+      at.push(x, j / STEPS, 0); own.push(side, i / (many - 1), row, Math.abs(number));
+    }
+  }
+  return new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(at), 3)).setAttribute('aFeather', new BufferAttribute(new Float32Array(own), 4)).setIndex(index);
 }
 /** The colours of the model, lit like the meadow's people: soft, with a cool shade. */
 function skin(): MeshBasicMaterial {

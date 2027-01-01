@@ -44,18 +44,23 @@ ring.addEventListener('pointerdown', (event) => {
 ring.addEventListener('pointermove', (event) => event.pointerId === thumb && follow(event));
 for (const end of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) ring.addEventListener(end, (event) => event.pointerId === thumb && letGo());
 
-/* the buttons: each holds down the key it stands for */
+/* the buttons: each holds down the key it stands for, and one with `data-stays` from one tap to the next */
+/** In place of a finger's number, for a button that stays down by itself. */
+const NOBODY = -99;
 const holds = new Map<HTMLElement, number>();
 function release(button: HTMLElement): void {
   holds.delete(button);
   button.classList.remove('held');
+  if ('stays' in button.dataset) button.ariaPressed = 'false';
   keyboard.hold(button.dataset.key as string, false);
 }
 for (const button of pads.querySelectorAll('button')) {
   button.addEventListener('pointerdown', (event) => {
-    if (holds.has(button)) return;
-    holds.set(button, event.pointerId);
-    button.setPointerCapture(event.pointerId);
+    const stays = 'stays' in button.dataset;
+    if (holds.has(button)) { if (stays) release(button); return; }
+    holds.set(button, stays ? NOBODY : event.pointerId);
+    if (stays) button.ariaPressed = 'true';
+    else button.setPointerCapture(event.pointerId);
     button.classList.add('held');
     keyboard.hold(button.dataset.key as string, true);
   });

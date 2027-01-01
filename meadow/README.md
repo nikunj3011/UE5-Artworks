@@ -59,6 +59,7 @@ There are buttons for the last six and the menu as well, and lists for the time 
 | --- | --- |
 | Stick, lower left | Walk; push it to its edge to run |
 | Drag anywhere else | Look around, also while walking |
+| Fast | Tap to go faster, as with Shift, and tap again to stop. Opening the menu turns it off |
 | Higher, Lower | Hold to rise or sink. Not in the feather level |
 | Jump | In the feather level: jump, leap onto a rail or off it |
 | Dash | In the feather level: dash. Held in the air: fly |
@@ -115,14 +116,15 @@ One falls slowly from high in the sky toward a giant cat that lies curled up in 
 | Shift | Faster |
 | F | Call the jellyfish and sit on it, or jump off |
 | T | Fly like a superhero, or stop: W goes where you look, up and down too, and Shift goes much faster |
+| C | Dash for 3 seconds on glowing wings, where you look or steer. It takes off from anywhere, and one flies on after it |
 | Space or E | With the jellyfish: up. Space jumps when one stands or swims |
 | Q | With the jellyfish: down |
 | Drag, wheel | Look around; nearer and farther |
 | R | Start again in the sky |
 
-On touch screens the buttons Up, Fly, Jelly and Down do the same. The cat's sides are too steep to climb out of the sea: call the jellyfish.
+On touch screens the buttons Up, Fly, Jelly, Dash and Down do the same, and Fast stands for Shift. The cat's sides are too steep to climb out of the sea: call the jellyfish.
 
-`?level=sky&seed=7` always opens with the same houses, fish and rocks. `world/data/sky.json` holds how fast one falls and flies, how many houses, fish, clouds, bubbles and butterflies there are, the size of the cat and the words on the screen. Touch screens get fewer of everything and no glow. Nobody throws a true shadow there: soft round ones lie under the houses and the visitor.
+`?level=sky&seed=7` always opens with the same houses, fish and rocks. `world/data/sky.json` holds how fast one falls, flies and dashes, how many houses, fish, clouds, bubbles and butterflies there are, the size of the cat and the words on the screen. Touch screens get fewer of everything and no glow. Nobody throws a true shadow there: soft round ones lie under the houses and the visitor.
 
 ## Day and night
 

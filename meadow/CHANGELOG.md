@@ -8,6 +8,8 @@
 - A glowing blue and purple jellyfish in that level: press F to sit on top of it and fly up, down and around the whole map. Small fish hover round it.
 - The wild jellyfish in that level are trampolines: come down on top of one and it flashes and throws you up, higher with every bounce in a row.
 - Superhero flight in that level: press T and fly wherever you look, in a red cape, with Shift for a great burst of speed.
+- A dash in that level: press C, or Dash on a touch screen, and glowing wings carry you along at great speed for 3 seconds.
+- A Fast button on touch screens, which does what Shift does: tap it to go faster, tap it again to stop.
 - The cat's eyes follow you, glance about and blink. It has eyebrows and whiskers.
 - About 110 houses that fall slowly from the sky in that level, each one different: from tiny huts to castles, towns and giants 180 metres wide. You can land on their roofs. One that touches the sea or the cat turns into a cloud, and a new one sets out at the top.
 - Grass, flowers, stones, trees and glowing butterflies on the cat's back, which rises and falls as it breathes. You can hear it purr.

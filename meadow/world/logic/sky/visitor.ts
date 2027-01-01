@@ -5,12 +5,14 @@ export interface VisitorSettings {
   jellyfish: { speed: number; run: number; rise: number; bob: number; bobSeconds: number };
   /** Flying by oneself: metres a second, and how quickly one gets there. */
   hero: { speed: number; run: number; grip: number };
+  /** A dash on wings: metres a second, for how many seconds, how quickly one gets there, and the seconds until the next. */
+  dash: { speed: number; seconds: number; grip: number; rest: number };
   /** Bouncing on a jellyfish: metres a second upward, how much more for each metre of its size, and how much more for each bounce in a row, at most so many times. */
   bounce: { up: number; perMetre: number; more: number; most: number };
   map: { edge: number; ceiling: number };
 }
-/** What the visitor wants: `x` and `z` the way across the world, at most 1 long, and `up` from -1 to 1. `aim` is the way ahead where the eye looks, up and down included, for flying like a hero. */
-export interface Wish { x: number; z: number; up: number; runs: boolean; jump: boolean; jellyfish: boolean; fly: boolean; aim: { x: number; y: number; z: number } }
+/** What the visitor wants: `x` and `z` the way across the world, at most 1 long, and `up` from -1 to 1. `aim` is the way ahead where the eye looks, up and down included, for flying like a hero. `ahead` is straight ahead of the eye, for a dash without steering. */
+export interface Wish { x: number; z: number; up: number; runs: boolean; jump: boolean; jellyfish: boolean; fly: boolean; dash: boolean; aim: { x: number; y: number; z: number }; ahead: { x: number; y: number; z: number } }
 /** The world around: the floor at or below a height, the skin of the cat, and the water. */
 export interface Around {
   floor(x: number, y: number, z: number): { y: number; cat: boolean } | undefined;
@@ -36,13 +38,16 @@ export class Visitor {
   landed = 0;
   /** How many bells in a row they have bounced on without landing anywhere else. */
   row = 0;
+  /** Seconds that are left of the dash, and until the next one is possible. */
+  dashes = 0;
+  rests = 0;
   private clock = 0;
   constructor(private readonly settings: VisitorSettings) {}
 
   put(x: number, y: number, z: number): void {
     Object.assign(this.at, { x, y, z });
     Object.assign(this.speed, { x: 0, y: -2, z: 0 });
-    this.state = 'falls'; this.onCat = false; this.jelly = 0; this.bob = 0;
+    this.state = 'falls'; this.onCat = false; this.jelly = 0; this.bob = 0; this.dashes = 0; this.rests = 0;
   }
 
   /** Comes down on the bell of a jellyfish, `size` metres from its middle to its rim, and is thrown up again, higher each time in a row. True if so. */
@@ -70,6 +75,12 @@ export class Visitor {
       this.state = this.state === 'soars' ? 'falls' : 'soars';
       if (this.state === 'soars') speed.y = Math.max(speed.y, 9);
     }
+    this.dashes = Math.max(0, this.dashes - dt); this.rests = Math.max(0, this.rests - dt);
+    if (wish.dash && this.rests === 0) {
+      // From wherever one is: a dash takes off by itself, and one goes on flying after it.
+      this.state = 'soars'; this.dashes = this.settings.dash.seconds; this.rests = this.dashes + this.settings.dash.rest;
+    }
+    if (this.state !== 'soars') this.dashes = 0;
     const soars = this.state === 'soars', hangs = this.state === 'hangs', ground = this.state === 'stands', swims = this.state === 'swims';
     this.jelly = damp(this.jelly, hangs ? 1 : 0, hangs ? 5 : 9, dt);
     const pace = hangs ? (wish.runs ? jellyfish.run : jellyfish.speed) : ground ? (wish.runs ? fall.walkRun : fall.walk) : swims ? fall.swim : wish.runs ? fall.run : fall.steer;
@@ -77,9 +88,10 @@ export class Visitor {
     if (!soars) { speed.x = damp(speed.x, wish.x * pace, grip, dt); speed.z = damp(speed.z, wish.z * pace, grip, dt); }
     if (soars) {
       // Straight to where one looks, rising and diving as well.
-      const { speed: slow, run, grip: quick } = this.settings.hero, far1 = wish.runs ? run : slow;
-      speed.x = damp(speed.x, wish.aim.x * far1, quick, dt); speed.z = damp(speed.z, wish.aim.z * far1, quick, dt);
-      speed.y = damp(speed.y, clamp(wish.aim.y + wish.up * 0.6, -1, 1) * far1, quick, dt);
+      const { hero, dash } = this.settings, dashes = this.dashes > 0, far1 = dashes ? dash.speed : wish.runs ? hero.run : hero.speed, quick = dashes ? dash.grip : hero.grip;
+      const aim = dashes && Math.hypot(wish.aim.x, wish.aim.y, wish.aim.z) < 0.2 ? wish.ahead : wish.aim;
+      speed.x = damp(speed.x, aim.x * far1, quick, dt); speed.z = damp(speed.z, aim.z * far1, quick, dt);
+      speed.y = damp(speed.y, clamp(aim.y + wish.up * 0.6, -1, 1) * far1, quick, dt);
     } else if (hangs) speed.y = damp(speed.y, wish.up * jellyfish.rise * (wish.runs ? 1.6 : 1), 2.2, dt);
     else if ((ground || swims) && wish.jump) { speed.y = fall.jump; this.state = 'falls'; }
     else if (!ground && !swims) speed.y = Math.max(-fall.speed, speed.y - fall.gravity * dt);

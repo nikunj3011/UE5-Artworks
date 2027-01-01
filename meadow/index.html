@@ -61,7 +61,6 @@
       body.level #pads { grid-template-columns: auto auto; }
       #pads button { width: 70px; height: 70px; padding: 0; border: 2px solid #ffffff80; border-radius: 50%; background: #16302ca6; color: #fff; font: 600 15px system-ui, sans-serif; touch-action: none; }
       #pads button.held { border-color: #ffd39a; background: #16302c; }
-      body.sky #pads { grid-template-columns: auto; }
       #strike { grid-column: 2; }
       /* Until the meadow has grown there is nowhere to go. */
       #note ~ #stick, #note ~ #pads { display: none; }
@@ -100,14 +99,16 @@
     <button id="menu" class="on-touch" type="button" aria-expanded="false" aria-controls="bar">Menu</button>
     <div id="stick" class="on-touch" aria-hidden="true"><i></i></div>
     <div id="pads" class="on-touch">
+      <button type="button" data-key="ShiftLeft" data-stays aria-pressed="false">Fast</button>
       <button class="meadow" type="button" data-key="PageUp">Higher</button>
       <button class="meadow" type="button" data-key="PageDown">Lower</button>
       <button id="strike" class="in-level in-feathers" type="button" data-key="KeyF">Punch</button>
       <button class="in-level in-feathers" type="button" data-key="KeyE">Dash</button>
       <button class="in-level in-feathers" type="button" data-key="Space">Jump</button>
+      <button class="in-sky" type="button" data-key="KeyC">Dash</button>
+      <button class="in-sky" type="button" data-key="KeyF">Jelly</button>
       <button class="in-sky" type="button" data-key="Space">Up</button>
       <button class="in-sky" type="button" data-key="KeyT">Fly</button>
-      <button class="in-sky" type="button" data-key="KeyF">Jelly</button>
       <button class="in-sky" type="button" data-key="KeyQ">Down</button>
     </div>
     <dialog id="plans" aria-label="Effects and to-do list"><button type="button">Close</button></dialog>

@@ -82,7 +82,7 @@ scene.add(camera);
 renderer.camera = camera;
 export const look = { yaw: 0, pitch: level.start.pitch, yawGoal: 0, pitchGoal: level.start.pitch, far: level.start.distance, farGoal: level.start.distance };
 const middle = new Vector3(), ahead = new Vector3();
-let kick = 0, free = level.start.distance, raised = 0;
+let rush = 0, kick = 0, free = level.start.distance, raised = 0;
 const over = new Vector3();
 function turnEye(dt: number): void {
   const { pointer } = input;
@@ -97,7 +97,7 @@ function turnEye(dt: number): void {
 function placeEye(dt: number): void {
   const { at, speed, jelly, bob } = visitor, fast = Math.hypot(speed.x, speed.y, speed.z);
   // With the jellyfish there is more to see, so the eye steps back.
-  let far = look.far + jelly * 4.5 + Math.min(4, fast * 0.05);
+  let far = look.far + jelly * 4.5 + Math.min(4, fast * 0.05) - rush * 3;
   middle.set(at.x, at.y + 1.45 - jelly * 0.55 + bob * 0.5, at.z);
   camera.rotation.set(look.pitch, look.yaw, 0, 'YXZ');
   camera.getWorldDirection(ahead);
@@ -107,15 +107,16 @@ function placeEye(dt: number): void {
   camera.position.copy(middle).addScaledVector(ahead, -free);
   // Flying like a hero one is seen a little from above, or there would be nothing but shoes.
   raised = damp(raised, visitor.state === 'soars' ? Math.min(1, fast / 14) : 0, 3, dt);
-  camera.position.addScaledVector(over.set(0, 1, 0).applyQuaternion(camera.quaternion), raised * free * 0.42);
-  camera.rotation.x -= raised * 0.27;
+  camera.position.addScaledVector(over.set(0, 1, 0).applyQuaternion(camera.quaternion), (raised + rush * 0.75) * free * 0.42);
+  camera.rotation.x -= (raised + rush * 0.75) * 0.27;
   // Above the fur and the water, however one turns it.
   const { x, z } = camera.position, low = Math.max(skin(x, z), water(x, z)) + 0.9;
   if (camera.position.y < low) camera.position.y = low;
+  rush = damp(rush, visitor.dashes > 0 ? 1 : 0, 4, dt);
   kick = damp(kick, 0, 7, dt);
   camera.position.y -= kick * 0.35;
   camera.aspect = innerWidth / Math.max(1, innerHeight);
-  camera.fov = Math.max(FOV, 2 * MathUtils.RAD2DEG * Math.atan(Math.tan((NARROWEST / 2) * MathUtils.DEG2RAD) / camera.aspect)) + Math.min(18, fast * 0.17);
+  camera.fov = Math.max(FOV, 2 * MathUtils.RAD2DEG * Math.atan(Math.tan((NARROWEST / 2) * MathUtils.DEG2RAD) / camera.aspect)) + Math.min(18, fast * 0.17) + rush * 12;
   camera.updateProjectionMatrix();
 }
 
@@ -207,12 +208,24 @@ export function updateSky(dt: number): void {
   turnEye(dt);
   const { ahead: on, aside } = steering(), long = Math.max(1, Math.hypot(on, aside)), s = Math.sin(look.yaw), c = Math.cos(look.yaw);
   const up = Math.sin(look.pitch), flat = Math.cos(look.pitch);
-  visitor.update(dt, {
+  const wish = {
+    dash: keyboard.justPressed('KeyC'), ahead: { x: -s * flat, y: up, z: -c * flat },
     fly: keyboard.justPressed('KeyT'), aim: { x: (-s * flat * on + c * aside) / long, y: (up * on) / long, z: (-c * flat * on - s * aside) / long },
     x: (-s * on + c * aside) / long, z: (-c * on - s * aside) / long,
     up: Math.max(held('Space', 'KeyE'), held('PageUp', 'PageUp')) - held('KeyQ', 'PageDown'),
     runs: held('ShiftLeft', 'ShiftRight') > 0 || input.stick.runs, jump: keyboard.justPressed('Space'), jellyfish: keyboard.justPressed('KeyF'),
-  }, around);
+  };
+  const before = visitor.dashes, { speed: v } = visitor;
+  // In short steps when one is fast, or one would go through the walls of the small houses.
+  const steps = Math.min(5, Math.max(1, Math.ceil((Math.hypot(v.x, v.y, v.z) * dt) / 0.7)));
+  let landed = 0;
+  for (let i = 0; i < steps; i++) {
+    visitor.update(dt / steps, i ? { ...wish, dash: false, fly: false, jump: false, jellyfish: false } : wish, around);
+    landed = Math.max(landed, visitor.landed);
+  }
+  if (visitor.dashes > before) { kick = 1; play('power', level.sound.jellyfish * 1.3, 0.7); play('pop', level.sound.splash, 0.4); }
+  // Bubbles trail behind the wings.
+  if (visitor.dashes > 0 && Math.floor(visitor.dashes * 3) !== Math.floor(before * 3)) bubbles.burst(visitor.at.x, visitor.at.y, visitor.at.z, time, 0.05);
   for (const { view } of wild) {
     if (!visitor.bounce(view.object.position, view.object.scale.x, dt)) continue;
     view.struck();
@@ -226,7 +239,7 @@ export function updateSky(dt: number): void {
   if (keyboard.justPressed('KeyF') && visitor.state === 'hangs') jellyfish.struck();
   if (keyboard.justPressed('KeyF')) { const on1 = visitor.state === 'hangs'; play(on1 ? 'power' : 'pop', level.sound.jellyfish, on1 ? 1.3 : 0.7); bubbles.burst(visitor.at.x, visitor.at.y + 1, visitor.at.z, time, 0.16); }
   if (keyboard.justPressed('KeyT')) { const on1 = visitor.state === 'soars'; play(on1 ? 'power' : 'pop', level.sound.jellyfish, on1 ? 0.9 : 0.6); if (on1) bubbles.burst(visitor.at.x, visitor.at.y, visitor.at.z, time, 0.16); }
-  if (visitor.landed > 2) { kick = Math.min(1, visitor.landed / 9); if (visitor.state === 'swims') { play('pop', level.sound.splash, 0.5); bubbles.burst(visitor.at.x, 0.5, visitor.at.z, time, 0.2); } }
+  if (landed > 2) { kick = Math.min(1, landed / 9); if (visitor.state === 'swims') { play('pop', level.sound.splash, 0.5); bubbles.burst(visitor.at.x, 0.5, visitor.at.z, time, 0.2); } }
   tell(dt);
   if (!audio.muted) music(dt);
 }
